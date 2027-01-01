@@ -2,20 +2,24 @@ import { FieldWorkflow, Language, LocalizedText, SafetyGate, Trade } from '../ty
 import { SAFETY_INFO } from '../data/workflows';
 
 /**
- * Optional "online AI" mode.
+ * "Online AI" answers — no key required.
  *
- * The site still works with zero keys and zero network for every field answer.
- * If the owner pastes an OpenAI-compatible key in the voice panel, Ustaad can
- * also answer free-form questions like an online assistant — but the answer is
- * forced through the same four-part field protocol and the isolation gate, and
- * anything that fails validation falls back to the on-device rules.
+ * Two modes:
+ *   free — a keyless, OpenAI-compatible public relay is asked first, so Ustaad
+ *          answers any question like an online assistant straight out of the box.
+ *   key  — the user's own key (OpenAI / Groq / OpenRouter) for reliability.
  *
- * The key lives in this browser's localStorage only. It is never bundled into
- * the site and never sent anywhere except the endpoint the user chooses.
+ * Whatever the mode, the reply is forced through the same four-part field
+ * protocol and the isolation gate, and anything that fails validation falls
+ * back to the always-available on-device rules. A key, if given, lives in this
+ * browser's localStorage only and is never bundled into the site.
  */
+
+export type AiProvider = 'free' | 'key';
 
 export interface AiConfig {
   enabled: boolean;
+  provider: AiProvider;
   apiKey: string;
   model: string;
   baseUrl: string;
@@ -24,11 +28,29 @@ export interface AiConfig {
 const STORAGE_KEY = 'ustaad_ai_config_v1';
 
 export const AI_DEFAULT: AiConfig = {
-  enabled: false,
+  enabled: true,
+  provider: 'free',
   apiKey: '',
   model: 'gpt-4o-mini',
   baseUrl: 'https://api.openai.com/v1',
 };
+
+/**
+ * Keyless public relays, tried in order. They speak the OpenAI chat shape, so
+ * the same parser handles them, and they need no account, no key and no setup.
+ */
+export const FREE_ENDPOINTS: { url: string; model: string; jsonMode: boolean }[] = [
+  { url: 'https://text.pollinations.ai/openai', model: 'openai', jsonMode: true },
+  { url: 'https://text.pollinations.ai/openai', model: 'openai', jsonMode: false },
+];
+
+/**
+ * Compact instruction used for the keyless relay, which takes one prompt
+ * instead of a message list. Same JSON contract, same safety rules.
+ */
+const FREE_PROMPT = `You are Ustaad, a field safety copilot for Indian electricians, plumbers and mechanics working live. Reply with ONE JSON object and nothing else, no markdown:
+{"answer":{"en":"","hi":"","te":""},"urgent":false,"gate":{"title":{"en":"","hi":"","te":""},"body":{"en":"","hi":"","te":""},"confirm":{"en":"","hi":"","te":""}},"what":{"en":"","hi":"","te":""},"where":{"en":"","hi":"","te":""},"how":{"en":"","hi":"","te":""},"fix":{"en":[""],"hi":[""],"te":[""]},"tools":{"en":[""],"hi":[""],"te":[""]},"ppe":{"en":[""],"hi":[""],"te":[""]},"escalate":{"en":"","hi":"","te":""},"spoken":{"en":"","hi":"","te":""}}
+Rules: English, Hindi and Telugu must all be complete and say the same thing; Telugu is plain spoken Telugu. gate is the isolation lock shown before any repair step - breaker off and proved dead with a tester, gas valve closed and room ventilated, water valve closed and electrics dry, engine off and negative battery terminal first. Never advise working live, bypassing a breaker or removing earthing; refuse dangerous requests and give the safe way. Fire, smoke, shock or strong gas means urgent true. Keep spoken to one or two sentences. If the question is general knowledge, answer it briefly and correctly, and still let the fix steps point back to safe field work.`;
 
 export const AI_PRESETS: { label: string; baseUrl: string; model: string }[] = [
   { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
@@ -42,9 +64,17 @@ export function loadAiConfig(): AiConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...AI_DEFAULT };
     const parsed = JSON.parse(raw) as Partial<AiConfig>;
+    const apiKey = typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
+    const provider: AiProvider =
+      parsed.provider === 'key' || parsed.provider === 'free'
+        ? parsed.provider
+        : apiKey.trim().length > 8
+          ? 'key'
+          : 'free';
     return {
-      enabled: Boolean(parsed.enabled),
-      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : AI_DEFAULT.enabled,
+      provider,
+      apiKey,
       model: typeof parsed.model === 'string' && parsed.model ? parsed.model : AI_DEFAULT.model,
       baseUrl: typeof parsed.baseUrl === 'string' && parsed.baseUrl ? parsed.baseUrl : AI_DEFAULT.baseUrl,
     };
@@ -62,7 +92,10 @@ export function saveAiConfig(config: AiConfig): void {
 }
 
 export function isAiReady(config: AiConfig): boolean {
-  return config.enabled && config.apiKey.trim().length > 8 && /^https?:\/\//.test(config.baseUrl);
+  if (!config.enabled) return false;
+  // Keyless mode needs nothing from the user.
+  if (config.provider === 'free') return true;
+  return config.apiKey.trim().length > 8 && /^https?:\/\//.test(config.baseUrl);
 }
 
 /* ------------------------------------------------------------------ */
@@ -230,10 +263,23 @@ export interface AskAiOptions {
   signal?: AbortSignal;
 }
 
+/**
+ * Pull the JSON object out of a reply, even when a free relay wraps it in prose
+ * or markdown fences.
+ */
+function extractJson(content: string): string {
+  const trimmed = content.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = (fenced ? fenced[1] : trimmed).trim();
+  if (body.startsWith('{') && body.endsWith('}')) return body;
+  const start = body.indexOf('{');
+  const end = body.lastIndexOf('}');
+  if (start === -1 || end <= start) return body;
+  return body.slice(start, end + 1);
+}
+
 export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
   const { question, trade, language, history = [], config } = options;
-  const base = config.baseUrl.replace(/\/+$/, '');
-  const url = `${base}/chat/completions`;
 
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
@@ -245,43 +291,87 @@ export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
   ];
 
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 30000);
+  // Whole budget for one answer, including the free relays. A slow relay must
+  // never keep a worker waiting on site.
+  const timeout = window.setTimeout(() => controller.abort(), 14000);
   if (options.signal) {
     options.signal.addEventListener('abort', () => controller.abort(), { once: true });
   }
 
-  const send = async (withJsonMode: boolean) => {
-    const body: Record<string, unknown> = {
-      model: config.model,
-      messages,
-      temperature: 0.2,
-      max_tokens: 1400,
-    };
-    if (withJsonMode) body.response_format = { type: 'json_object' };
-    return fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey.trim()}`,
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-  };
-
-  try {
-    let response = await send(true);
-    if (response.status === 400) response = await send(false);
+  const contentOf = async (response: Response): Promise<string> => {
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       throw new Error(`AI request failed (${response.status}) ${detail.slice(0, 120)}`);
     }
     const data = (await response.json()) as {
       choices?: { message?: { content?: string } }[];
+      text?: string;
     };
-    const content = data.choices?.[0]?.message?.content;
+    const content = data.choices?.[0]?.message?.content ?? data.text;
     if (!content) throw new Error('AI returned an empty answer');
-    return parseAiPayload(content, question);
+    return content;
+  };
+
+  const post = (url: string, model: string, headers: Record<string, string>, jsonMode: boolean) => {
+    const body: Record<string, unknown> = {
+      model,
+      messages,
+      temperature: 0.2,
+      max_tokens: 1400,
+    };
+    if (jsonMode) body.response_format = { type: 'json_object' };
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  };
+
+  try {
+    if (config.provider === 'key') {
+      const url = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+      const headers = { Authorization: `Bearer ${config.apiKey.trim()}` };
+      let response = await post(url, config.model, headers, true);
+      // Some OpenAI-compatible providers reject response_format; retry once without it.
+      if (response.status === 400) response = await post(url, config.model, headers, false);
+      return parseAiPayload(extractJson(await contentOf(response)), question);
+    }
+
+    // Keyless mode. The plain GET relay is tried first: no account, no key, pure
+    // JSON back, and it works straight from a browser. POST relays follow in
+    // case a network blocks long URLs.
+    let lastError: unknown = null;
+    const compact = `${FREE_PROMPT}\n\nTrade: ${trade}.\nQuestion: ${question}\nReturn only the JSON object.`;
+    try {
+      const response = await fetch(
+        `https://text.pollinations.ai/${encodeURIComponent(compact.slice(0, 3600))}?model=openai&json=true&referrer=ustaad-ai`,
+        { signal: controller.signal }
+      );
+      if (response.ok) {
+        const text = await response.text();
+        if (text.trim()) return parseAiPayload(extractJson(text), question);
+        lastError = new Error('AI returned an empty answer');
+      } else {
+        lastError = new Error(`AI request failed (${response.status})`);
+      }
+    } catch (error) {
+      lastError = error;
+    }
+
+    for (const endpoint of FREE_ENDPOINTS) {
+      try {
+        let response = await post(endpoint.url, endpoint.model, {}, endpoint.jsonMode);
+        if (response.status === 400 || response.status === 404) {
+          response = await post(endpoint.url, endpoint.model, {}, false);
+        }
+        return parseAiPayload(extractJson(await contentOf(response)), question);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw lastError ?? new Error('AI request failed');
   } finally {
     window.clearTimeout(timeout);
   }

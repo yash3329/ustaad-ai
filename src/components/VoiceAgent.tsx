@@ -349,7 +349,9 @@ export const VoiceAgent: React.FC<Props> = ({
           return;
         } catch {
           if (seq !== requestSeqRef.current) return;
-          setNotice(t('vaAiFailed', language));
+          // A user who pasted their own key gets told the call failed. Free mode
+          // just falls back quietly — the worker only needs the safe answer.
+          if (config.provider === 'key') setNotice(t('vaAiFailed', language));
         }
       }
 
@@ -593,10 +595,22 @@ export const VoiceAgent: React.FC<Props> = ({
                   </span>
                   <span
                     className={`va-ai${aiReady ? ' on' : ''}`}
-                    title={aiReady ? t('vaAiOn', language) : t('vaAiOff', language)}
+                    title={
+                      !aiReady
+                        ? t('vaAiOff', language)
+                        : aiConfig.provider === 'free'
+                          ? `${t('vaAiOn', language)} · ${t('vaAiFreeMode', language)}`
+                          : t('vaAiOn', language)
+                    }
                   >
                     <Sparkles size={11} strokeWidth={2} />
-                    <span className="va-ai-label">{aiReady ? t('vaAiOn', language) : t('vaAiOff', language)}</span>
+                    <span className="va-ai-label">
+                      {!aiReady
+                        ? t('vaAiOff', language)
+                        : aiConfig.provider === 'free'
+                          ? t('vaAiFreeBadge', language)
+                          : t('vaAiOn', language)}
+                    </span>
                   </span>
                   <button
                     type="button"
@@ -679,6 +693,25 @@ export const VoiceAgent: React.FC<Props> = ({
                   <p className="va-settings-help">{t('vaAiHelp', language)}</p>
 
                   <div className="va-presets">
+                    {(['free', 'key'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        className="va-lang"
+                        aria-pressed={aiDraft.provider === mode}
+                        onClick={() =>
+                          setAiDraft((draft) => ({ ...draft, provider: mode, enabled: true }))
+                        }
+                      >
+                        {mode === 'free' ? t('vaAiFreeMode', language) : t('vaAiKeyMode', language)}
+                      </button>
+                    ))}
+                  </div>
+
+                  {aiDraft.provider === 'free' ? (
+                    <p className="va-settings-note">{t('vaAiFreeHelp', language)}</p>
+                  ) : (
+                    <div className="va-presets">
                     {AI_PRESETS.map((preset) => (
                       <button
                         key={preset.label}
@@ -690,8 +723,11 @@ export const VoiceAgent: React.FC<Props> = ({
                         {preset.label}
                       </button>
                     ))}
-                  </div>
+                    </div>
+                  )}
 
+                  {aiDraft.provider === 'key' && (
+                    <>
                   <label className="va-field">
                     <span>{t('vaAiKey', language)}</span>
                     <input
@@ -726,6 +762,8 @@ export const VoiceAgent: React.FC<Props> = ({
                       spellCheck={false}
                     />
                   </label>
+                    </>
+                  )}
 
                   <label className="va-toggle">
                     <input

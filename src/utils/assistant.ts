@@ -285,6 +285,214 @@ const RULES: Rule[] = [
     },
   },
   {
+    key: 'fan-slow',
+    words: ['fan', 'ceiling fan', 'slow speed', 'fan slow', 'पंखा', 'फैन', 'ఫ్యాన్', 'ఫ్యాన్', 'slowly turning'],
+    reply: {
+      en: 'Anna, a ceiling fan that turns very slowly is usually a weak capacitor, not a dead motor.',
+      hi: 'भैया, बहुत धीमा घूमता पंखा ज़्यादातर कमज़ोर कैपेसिटर की वजह से होता है, मोटर खराब होने से नहीं।',
+      te: 'అన్నా, చాలా నెమ్మదిగా తిరిగే సీలింగ్ ఫ్యాన్ సాధారణంగా కెపాసిటర్ బలహీనం కావడం వల్లే, మోటార్ పోవడం వల్ల కాదు.',
+    },
+    steps: {
+      en: [
+        'Switch off the fan MCB and prove the point dead with a tester.',
+        'Open the canopy and check the capacitor; replace it with the same µF and voltage rating.',
+        'If the winding smells burnt or the shaft feels tight by hand, stop and call an electrician.',
+      ],
+      hi: [
+        'पंखे का MCB बंद करें और टेस्टर से जगह डेड जाँचें।',
+        'कैनोपी खोलकर कैपेसिटर देखें; उसी µF और वोल्टेज रेटिंग का नया लगाएँ।',
+        'वाइंडिंग जली बू आए या शाफ्ट हाथ से कड़ा लगे तो रुकें और इलेक्ट्रीशियन को बुलाएँ।',
+      ],
+      te: [
+        'ఫ్యాన్ MCB ఆఫ్ చేసి టెస్టర్‌తో చోటు డెడ్ అని నిరూపించండి.',
+        'క్యానోపీ తెరిచి కెపాసిటర్ చూడండి; అదే µF, వోల్టేజ్ రేటింగ్ కొత్తది పెట్టండి.',
+        'వైండింగ్ కాలిన వాసన వస్తే లేదా షాఫ్ట్ చేతికి గట్టిగా ఉంటే ఆగి ఎలక్ట్రీషియన్‌ను పిలవండి.',
+      ],
+    },
+  },
+  {
+    key: 'inverter',
+    words: ['inverter', 'ups', 'battery backup', 'not charging', 'इनवर्टर', 'इन्वर्टर', 'इनवर्टर', 'బ్యాకప్', 'ఇన్వర్టర్', 'ఇన్వర్టర్'],
+    reply: {
+      en: 'An inverter that never reaches full charge is usually a bad battery or a loose terminal, not the board.',
+      hi: 'पूरा चार्ज न होने वाला इन्वर्टर अक्सर खराब बैटरी या ढीले टर्मिनल की वजह से होता है, बोर्ड की नहीं।',
+      te: 'పూర్తిగా ఛార్జ్ కాని ఇన్వర్టర్ సాధారణంగా పాడైన బ్యాటరీ లేదా లూస్ టర్మినల్ వల్లే, బోర్డు వల్ల కాదు.',
+    },
+    steps: {
+      en: [
+        'Switch off the mains supply to the inverter and unplug the battery leads.',
+        'Clean and tighten both battery terminals, then check the battery voltage with a multimeter.',
+        'If it still reads below 11.8 V after charging, replace the battery — do not open the inverter casing.',
+      ],
+      hi: [
+        'इन्वर्टर की मुख्य सप्लाई बंद करें और बैटरी के तार निकालें।',
+        'दोनों टर्मिनल साफ कर कसें, फिर मल्टीमीटर से बैटरी वोल्टेज जाँचें।',
+        'चार्ज के बाद भी 11.8 V से कम रहे तो बैटरी बदलें — इन्वर्टर का ढक्कन न खोलें।',
+      ],
+      te: [
+        'ఇన్వర్టర్ మెయిన్ సప్లై ఆఫ్ చేసి బ్యాటరీ తీగలు విడదీయండి.',
+        'రెండు టర్మినల్స్ శుభ్రం చేసి బిగించి, మల్టీమీటర్‌తో బ్యాటరీ వోల్టేజ్ చూడండి.',
+        'ఛార్జ్ తర్వాతా 11.8 V కంటే తక్కువ ఉంటే బ్యాటరీ మార్చండి — ఇన్వర్టర్ మూత తెరవకండి.',
+      ],
+    },
+  },
+  {
+    key: 'geyser',
+    words: ['geyser', 'water heater', 'hot water', 'गीज़र', 'गीजर', 'గీజర్', 'గీజర్', 'no hot water'],
+    reply: {
+      en: 'A geyser that runs but stays cold is usually the thermostat or the heating element, not the whole unit.',
+      hi: 'चलता पर ठंडा रहने वाला गीज़र अक्सर थर्मोस्टेट या हीटिंग एलिमेंट की वजह से होता है, पूरी मशीन की नहीं।',
+      te: 'నడుస్తున్నా వేడి కాని గీజర్ సాధారణంగా థర్మోస్టాట్ లేదా హీటింగ్ ఎలిమెంట్ వల్లే, పూర్తి యూనిట్ వల్ల కాదు.',
+    },
+    steps: {
+      en: [
+        'Switch off the geyser MCB at the board — never trust the geyser switch alone.',
+        'Drain the tank, check the thermostat setting first, then look for a broken element.',
+        'Fit the same wattage and rating, refill the tank with water before switching the power on.',
+      ],
+      hi: [
+        'बोर्ड पर गीज़र का MCB बंद करें — सिर्फ़ गीज़र के स्विच पर भरोसा न करें।',
+        'टैंक खाली कर पहले थर्मोस्टेट सेटिंग देखें, फिर एलिमेंट टूटा है या नहीं।',
+        'उसी वाट और रेटिंग का पार्ट लगाएँ, बिजली चालू करने से पहले टैंक पानी से भरें।',
+      ],
+      te: [
+        'బోర్డులో గీజర్ MCB ఆఫ్ చేయండి — గీజర్ స్విచ్‌ను మాత్రమే నమ్మకండి.',
+        'ట్యాంక్ ఖాళీ చేసి ముందు థర్మోస్టాట్ సెట్టింగ్ చూడండి, తర్వాత ఎలిమెంట్ కాలిందా చూడండి.',
+        'అదే వాటేజ్, రేటింగ్ పార్ట్ పెట్టండి; కరెంట్ ఇచ్చే ముందు ట్యాంక్ నీళ్లతో నింపండి.',
+      ],
+    },
+  },
+  {
+    key: 'pump',
+    words: ['pump', 'borewell', 'submersible', 'water motor', 'पंप', 'बोरवेल', 'మోటర్', 'పంప్', 'బోరు', 'బోర్‌వెల్'],
+    reply: {
+      en: 'A pump that hums but will not start is usually running dry, tripped at the starter, or has a weak capacitor.',
+      hi: 'गुनगुनाता पर न चालू होता पंप अक्सर सूखा चल रहा होता है, स्टार्टर ट्रिप है या कैपेसिटर कमज़ोर है।',
+      te: 'గుర్రుగుర్రుమంటున్నా స్టార్ట్ కాని పంప్ సాధారణంగా ఎండగా నడుస్తోంది, స్టార్టర్ ట్రిప్ అయింది లేదా కెపాసిటర్ బలహీనం.',
+    },
+    steps: {
+      en: [
+        'Switch off the pump MCB and prove it dead before opening the starter or panel.',
+        'Check the water level first — never run a pump dry, it burns the winding.',
+        'Reset the starter once; if it trips again, stop and call a pump mechanic.',
+      ],
+      hi: [
+        'पंप का MCB बंद करें और स्टार्टर या पैनल खोलने से पहले डेड जाँचें।',
+        'पहले पानी का स्तर देखें — पंप कभी सूखा न चलाएँ, वाइंडिंग जल जाती है।',
+        'स्टार्टर एक बार रीसेट करें; फिर ट्रिप हो तो रुकें और पंप मैकेनिक को बुलाएँ।',
+      ],
+      te: [
+        'పంప్ MCB ఆఫ్ చేసి, స్టార్టర్ లేదా ప్యానెల్ తెరిచే ముందు డెడ్ అని నిరూపించండి.',
+        'ముందు నీటి మట్టం చూడండి — పంప్‌ను ఎప్పుడూ ఎండగా వదలకండి, వైండింగ్ కాలిపోతుంది.',
+        'స్టార్టర్ ఒకసారి రీసెట్ చేయండి; మళ్లీ ట్రిప్ అయితే ఆగి పంప్ మెకానిక్‌ను పిలవండి.',
+      ],
+    },
+  },
+  {
+    key: 'tap-drip',
+    words: ['tap', 'dripping', 'drip', 'faucet', 'leaking tap', 'नल', 'टपक', 'కుళాయి', 'చెమ్మ', 'కారుతోంది'],
+    reply: {
+      en: 'A dripping tap is a worn washer or a cracked ceramic disc — cheap to fix, but do it before it wastes a tank.',
+      hi: 'टपकता नल घिसी वॉशर या फटी सिरेमिक डिस्क की वजह से होता है — मरम्मत सस्ती है, पर टंकी बर्बाद होने से पहले करें।',
+      te: 'చెమ్మగా కారే కుళాయి అరిగిన వాషర్ లేదా పగిలిన సెరామిక్ డిస్క్ వల్లే — మరమ్మతు చవక, కానీ ట్యాంక్ ఖాళీ అయ్యే ముందే చేయండి.',
+    },
+    steps: {
+      en: [
+        'Close the water valve under the sink or on the line and open the tap to release pressure.',
+        'Open the handle and change the washer or ceramic cartridge — match the size exactly.',
+        'Open the valve slowly, check for weeping at the base, and keep the area dry.',
+      ],
+      hi: [
+        'सिंक के नीचे या लाइन पर वाल्व बंद करें और नल खोलकर दबाव निकालें।',
+        'हैंडल खोलकर वॉशर या सिरेमिक कार्ट्रिज बदलें — साइज़ बिल्कुल वही लें।',
+        'वाल्व धीरे खोलें, नीचे से रिसाव देखें और जगह सूखी रखें।',
+      ],
+      te: [
+        'సింక్ కింద లేదా లైన్‌లో వాల్వ్ మూసి, కుళాయి తెరిచి ఒత్తిడి వదలండి.',
+        'హ్యాండిల్ తెరిచి వాషర్ లేదా సెరామిక్ కార్ట్రిడ్జ్ మార్చండి — సైజ్ అదే ఉండాలి.',
+        'వాల్వ్ నెమ్మదిగా తెరవండి, కింద కారుతోందా చూడండి, చోటు పొడిగా ఉంచండి.',
+      ],
+    },
+  },
+  {
+    key: 'low-pressure',
+    words: ['low pressure', 'pressure', 'less water', 'weak flow', 'slow water', 'दबाव', 'कम पानी', 'ओत్తిడి', 'ఒత్తిడి', 'నీళ్లు సరిగా'],
+    reply: {
+      en: 'Low pressure is usually a half-closed valve, a clogged aerator or air trapped in the line.',
+      hi: 'कम दबाव अक्सर आधा बंद वाल्व, जमा हुआ एरेटर या लाइन में फँसी हवा की वजह से होता है।',
+      te: 'తక్కువ ఒత్తిడి సాధారణంగా సగం మూసిన వాల్వ్, మురికైన ఏరేటర్ లేదా లైన్‌లో ఇరుక్కున్న గాలి వల్లే.',
+    },
+    steps: {
+      en: [
+        'Open every valve on that line fully and clean the tap aerator.',
+        'Check the overhead tank outlet and the float valve — a stuck float cuts the flow.',
+        'Open the nearest tap and let it run to clear trapped air, then re-check.',
+      ],
+      hi: [
+        'उस लाइन के सारे वाल्व पूरे खोलें और नल का एरेटर साफ करें।',
+        'ऊपर की टंकी का आउटलेट और फ्लोट वाल्व देखें — अटका फ्लोट पानी रोक देता है।',
+        'सबसे पास का नल खोलकर हवा निकलने दें, फिर दोबारा जाँचें।',
+      ],
+      te: [
+        'ఆ లైన్‌లోని అన్ని వాల్వ్‌లు పూర్తిగా తెరవండి, కుళాయి ఏరేటర్ శుభ్రం చేయండి.',
+        'పైన ట్యాంక్ అవుట్‌లెట్, ఫ్లోట్ వాల్వ్ చూడండి — ఇరుక్కున్న ఫ్లోట్ నీటిని ఆపేస్తుంది.',
+        'దగ్గరి కుళాయి తెరిచి గాలి పోనివ్వండి, తర్వాత మళ్లీ చూడండి.',
+      ],
+    },
+  },
+  {
+    key: 'engine-hot',
+    words: ['overheat', 'overheating', 'engine hot', 'hot engine', 'temperature high', 'गरम', 'ओवरहीट', 'వేడి', 'వేడెక్క'],
+    reply: {
+      en: 'An engine that runs hot is usually low coolant, blocked radiator fins or a dead fan — stop before it seizes.',
+      hi: 'गरम होता इंजन अक्सर कम कूलेंट, बंद रेडिएटर फिन या न घूमने वाले पंखे की वजह से होता है — सीज़ होने से पहले रुकें।',
+      te: 'వేడెక్కే ఇంజిన్ సాధారణంగా తక్కువ కూలెంట్, మూసుకున్న రేడియేటర్ ఫిన్‌లు లేదా ఆగిన ఫ్యాన్ వల్లే — సీజ్ అయ్యే ముందు ఆపండి.',
+    },
+    steps: {
+      en: [
+        'Switch the engine off and let it cool for at least 20 minutes — never open a hot radiator cap.',
+        'Check the coolant level and look for leaks under the radiator and hoses.',
+        'If the fan does not spin or the belt is loose, call a mechanic before driving again.',
+      ],
+      hi: [
+        'इंजन बंद करें और कम से कम 20 मिनट ठंडा होने दें — गरम रेडिएटर का ढक्कन कभी न खोलें।',
+        'कूलेंट स्तर देखें और रेडिएटर व होज़ के नीचे रिसाव खोजें।',
+        'पंखा न घूमे या बेल्ट ढीली हो तो दोबारा चलाने से पहले मैकेनिक को बुलाएँ।',
+      ],
+      te: [
+        'ఇంజిన్ ఆఫ్ చేసి కనీసం 20 నిమిషాలు చల్లబడనివ్వండి — వేడి రేడియేటర్ మూత ఎప్పుడూ తెరవకండి.',
+        'కూలెంట్ మట్టం చూడండి, రేడియేటర్, హోస్ కింద లీక్ ఉందా చూడండి.',
+        'ఫ్యాన్ తిరగకపోతే లేదా బెల్ట్ వదులుగా ఉంటే మళ్లీ నడపకముందే మెకానిక్‌ను పిలవండి.',
+      ],
+    },
+  },
+  {
+    key: 'bike-start',
+    words: ['not starting', 'self start', 'bike', 'scooter', 'car not start', 'स्टार्ट', 'बाइक', 'స్టార్ట్', 'బైక్', 'స్కూటర్'],
+    reply: {
+      en: 'A bike or car that will not start is usually the battery, the kill switch or a loose terminal — check those first.',
+      hi: 'स्टार्ट न होने वाली बाइक या कार अक्सर बैटरी, किल स्विच या ढीले टर्मिनल की वजह से होती है — पहले वही देखें।',
+      te: 'స్టార్ట్ కాని బైక్ లేదా కారు సాధారణంగా బ్యాటరీ, కిల్ స్విచ్ లేదా లూస్ టర్మినల్ వల్లే — ముందు అవే చూడండి.',
+    },
+    steps: {
+      en: [
+        'Check the kill switch and the side-stand switch first — both cut the engine.',
+        'Clean and tighten the battery terminals; if the horn or light is weak, charge the battery.',
+        'Do not push-start on a slope in traffic; if it still will not fire, call a mechanic.',
+      ],
+      hi: [
+        'पहले किल स्विच और साइड-स्टैंड स्विच देखें — दोनों इंजन काट देते हैं।',
+        'बैटरी टर्मिनल साफ कर कसें; हॉर्न या लाइट कमज़ोर हो तो बैटरी चार्ज करें।',
+        'ट्रैफ़िक में ढलान पर धक्का स्टार्ट न करें; फिर भी न चले तो मैकेनिक को बुलाएँ।',
+      ],
+      te: [
+        'ముందు కిల్ స్విచ్, సైడ్-స్టాండ్ స్విచ్ చూడండి — రెండూ ఇంజిన్ ఆపేస్తాయి.',
+        'బ్యాటరీ టర్మినల్స్ శుభ్రం చేసి బిగించండి; హార్న్ లేదా లైట్ తక్కువగా ఉంటే బ్యాటరీ ఛార్జ్ చేయండి.',
+        'ట్రాఫిక్‌లో వాలుపై పల్లం తోసి స్టార్ట్ చేయకండి; అప్పటికీ స్టార్ట్ కాకపోతే మెకానిక్‌ను పిలవండి.',
+      ],
+    },
+  },
+  {
     key: 'greeting',
     words: ['hello', 'hi ', 'hey', 'namaste', 'anna', 'help', 'नमस्ते', 'भैया', 'मदद', 'నమస్కారం', 'అన్నా', 'సహాయం'],
     reply: {
@@ -302,12 +510,17 @@ const RULES: Rule[] = [
 
 export function getAssistantReply(query: string, trade: Trade, language: Language): AssistantReply {
   const q = query.toLowerCase();
-  // Score rules by number of matching keywords
+  // Score rules by how specific the matched keywords are: "overheating" (11)
+  // must beat a generic "engine" (6), and "tap" alone must not win over the
+  // dedicated dripping-tap rule.
   let best: Rule | null = null;
   let bestScore = 0;
   for (const rule of RULES) {
     if (rule.trades && !rule.trades.includes(trade)) continue;
-    const score = rule.words.reduce((acc, word) => acc + (q.includes(word.toLowerCase()) ? 1 : 0), 0);
+    const score = rule.words.reduce(
+      (acc, word) => acc + (q.includes(word.toLowerCase()) ? Math.min(word.length, 14) : 0),
+      0
+    );
     if (score > bestScore) {
       bestScore = score;
       best = rule;
