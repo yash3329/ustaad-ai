@@ -209,8 +209,10 @@ Voice input and voice output use your browser's built-in speech tools. If your b
 
 - Ustaad picks the **best voice on your phone** for the language (a natural/neural voice beats a robotic one), not just the first one it finds.
 - Telugu is spoken a little slower and is split into **short sentences**, so it does not get cut off or rush.
-- If your phone has **no Telugu voice installed**, Ustaad will **not** read Telugu in an English voice (that is what makes it sound garbled). It shows "no voice installed" with the steps to add one, and the text is still on screen.
-- Tap **Hear a sample** in the gear settings to check your phone's voice.
+- **You can pick the voice yourself:** gear ⚙ → **Pick a voice** lists every Telugu voice installed on the phone, plus *Automatic (best on this phone)*. Your choice is remembered in that browser.
+- **It never stays silent.** If the phone has no Telugu voice installed, Ustaad will **not** read Telugu through an English voice (that is the garbled sound) and will **not** stay quiet either — it says the same answer in **English** and shows a line at the bottom: *"No Telugu voice on this phone — speaking it in English. Add Telugu in the gear ⚙ settings."*
+- Tap **Hear a sample** in the gear settings to check the current voice.
+- If the browser cannot **listen** in Telugu, the panel tells you to type the question (or switch the mic to English).
 
 Android: `Settings → Text-to-speech → Install voice data → తెలుగు / हिन्दी`.
 

@@ -25,7 +25,9 @@ import { bloomFrom } from '../utils/motion';
 import {
   canListen,
   canSpeak,
+  listVoices,
   primeVoices,
+  saveVoicePref,
   speak,
   startLiveListening,
   stopSpeaking,
@@ -94,6 +96,7 @@ const NOTICE_KEY: Record<ListenError, string> = {
   denied: 'vaMicDenied',
   'no-speech': 'vaNoSpeech',
   network: 'vaNetwork',
+  language: 'vaListenLang',
   unknown: 'vaNoSpeech',
 };
 
@@ -161,10 +164,29 @@ export const VoiceAgent: React.FC<Props> = ({
   // Telugu sentence already uses the best voice available.
   useEffect(() => {
     primeVoices();
+    // Voice lists arrive late on Chrome/Android; refresh the report when they do.
+    const bump = () => setVoiceTick((tick) => tick + 1);
+    const timer = window.setTimeout(bump, 1200);
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+    try {
+      synth?.addEventListener?.('voiceschanged', bump);
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      window.clearTimeout(timer);
+      try {
+        synth?.removeEventListener?.('voiceschanged', bump);
+      } catch {
+        /* ignore */
+      }
+    };
   }, []);
 
   const aiReady = isAiReady(aiConfig);
-  const voice = useMemo(() => voiceReport(language), [language, settingsOpen]);
+  const [voiceTick, setVoiceTick] = useState(0);
+  const voice = useMemo(() => voiceReport(language), [language, settingsOpen, voiceTick]);
+  const voiceChoices = useMemo(() => listVoices(language), [language, settingsOpen, voiceTick]);
 
   const clearTimers = useCallback(() => {
     if (timerRef.current) {
@@ -269,14 +291,17 @@ export const VoiceAgent: React.FC<Props> = ({
   }, [cameraOn]);
 
   const speakText = useCallback(
-    (text: string) => {
+    (text: string, fallbackText?: string) => {
       if (mutedRef.current || !text || !canSpeak()) return;
       stopListening();
       stopSpeaking();
-      const ok = speak(text, language);
+      // If this phone has no voice for the language, speak the English line
+      // instead of going silent, and tell the worker how to add the voice.
+      const ok = speak(text, language, {
+        fallbackText,
+        onNoVoice: () => setNotice(t('vaVoiceMissingShort', language)),
+      });
       if (!ok) {
-        const report = voiceReport(language);
-        if (report.totalVoices > 0 && !report.available) setNotice(t('vaVoiceNone', language));
         setStatus('idle');
         return;
       }
@@ -326,7 +351,7 @@ export const VoiceAgent: React.FC<Props> = ({
         setStatus('idle');
         if (botTurn.workflow?.urgent) bloomFrom(screenRef.current, 'red');
         if (botTurn.workflow && (fromVoice || !mutedRef.current)) {
-          speakText(pick(botTurn.workflow.spoken, language));
+          speakText(pick(botTurn.workflow.spoken, language), pick(botTurn.workflow.spoken, 'en'));
         }
       };
 
@@ -470,7 +495,7 @@ export const VoiceAgent: React.FC<Props> = ({
       setTurns((prev) => [...prev, turn]);
       setTradeSafe(result.trade);
       if (workflow.urgent) bloomFrom(screenRef.current, 'red');
-      speakText(pick(workflow.spoken, language));
+      speakText(pick(workflow.spoken, language), pick(workflow.spoken, 'en'));
     },
     [language, setTradeSafe, speakText]
   );
@@ -797,15 +822,35 @@ export const VoiceAgent: React.FC<Props> = ({
                         : t('vaVoiceNone', language)}
                     </p>
                     <p className="va-settings-note">{t('vaVoiceHelp', language)}</p>
+                    {voiceChoices.length > 0 && (
+                      <label className="va-field">
+                        <span>{t('vaVoicePick', language)}</span>
+                        <select
+                          className="va-input va-select"
+                          value={voice.pref ?? ''}
+                          onChange={(event) => {
+                            saveVoicePref(language, event.target.value || null);
+                            setVoiceTick((tick) => tick + 1);
+                          }}
+                        >
+                          <option value="">{t('vaVoiceAuto', language)}</option>
+                          {voiceChoices.map((choice) => (
+                            <option key={choice.name} value={choice.name}>
+                              {choice.name} ({choice.lang})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <button
                       type="button"
                       className="va-read"
                       style={{ marginLeft: 0, justifySelf: 'start' }}
                       onClick={() =>
-                        speak(
-                          voiceSample(language),
-                          language
-                        )
+                        speak(voiceSample(language), language, {
+                          fallbackText: voiceSample('en'),
+                          onNoVoice: () => setNotice(t('vaVoiceMissingShort', language)),
+                        })
                       }
                     >
                       <Volume2 size={13} strokeWidth={1.8} /> {t('vaVoiceTest', language)}
@@ -996,6 +1041,9 @@ export const VoiceAgent: React.FC<Props> = ({
                 {t('vaHint', language)}
                 {!speechSupported ? ` · ${t('vaNoVoice', language)}` : ''}
               </p>
+              {speechSupported && language !== 'en' && !voice.available && (
+                <p className="va-voice-warn">{t('vaVoiceMissingShort', language)}</p>
+              )}
                 </>
               )}
             </div>
@@ -1019,7 +1067,12 @@ export const VoiceAgent: React.FC<Props> = ({
                   onConfirmGate={(element) => confirmGate(latestWorkflow.workflow.key, element)}
                   onToggleStep={toggleStep}
                   doneLabel={t('vaStepDone', language)}
-                  onRead={() => speakText(pick(latestWorkflow.workflow.spoken, language))}
+                  onRead={() =>
+                    speakText(
+                      pick(latestWorkflow.workflow.spoken, language),
+                      pick(latestWorkflow.workflow.spoken, 'en')
+                    )
+                  }
                   readLabel={t('vaReadStep', language)}
                 />
                 {fixProgress && (

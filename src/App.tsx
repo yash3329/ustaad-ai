@@ -65,14 +65,16 @@ export default function App() {
     try { localStorage.setItem('ustaad_notice_dismissed', 'true'); } catch { /* ignore */ }
   };
 
-  const readAloud = useCallback((text: string) => {
+  const readAloud = useCallback((text: string, englishText?: string) => {
     if (speaking) {
       stopSpeaking();
       setSpeaking(false);
       return;
     }
     if (!text || !canSpeak()) return;
-    const ok = speak(text, language);
+    // If the phone cannot speak this language, read the English line instead
+    // of staying silent.
+    const ok = speak(text, language, { fallbackText: englishText });
     setSpeaking(ok);
     // speechSynthesis has no reliable onend across browsers; poll gently
     const timer = window.setInterval(() => {

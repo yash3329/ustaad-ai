@@ -471,6 +471,18 @@ export const UI: Record<string, Record<Language, TranslationValue>> = {
     te: 'ఆ ప్రశ్నకు ఆన్‌లైన్ AI కావాలి, అది ఇప్పుడు సమాధానం ఇవ్వడం లేదు. భాగం చెప్పండి లేదా ఫోటో స్కాన్ చేయండి, నేను ఫోన్‌లోనే సమాధానం చెబుతాను.',
   },
   vaVoiceTest: { en: 'Hear a sample', hi: 'आवाज़ सुनें', te: 'వాయిస్ వినండి' },
+  vaVoicePick: { en: 'Pick a voice', hi: 'आवाज़ चुनें', te: 'వాయిస్ ఎంచుకోండి' },
+  vaVoiceAuto: { en: 'Automatic (best on this phone)', hi: 'ऑटो (फ़ोन में सबसे अच्छी)', te: 'ఆటో (ఫోన్‌లో బెస్ట్)' },
+  vaVoiceMissingShort: {
+    en: 'No Telugu voice on this phone — speaking it in English. Add Telugu in the gear ⚙ settings.',
+    hi: 'इस फ़ोन में तेलुगु आवाज़ नहीं है — अंग्रेज़ी में बोल रहा हूँ। गियर ⚙ में जोड़ने का तरीका देखें।',
+    te: 'ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు — ఇంగ్లీష్‌లో చెబుతున్నాను. గేర్ ⚙ సెట్టింగ్‌లో చేర్చడం చూడండి.',
+  },
+  vaListenLang: {
+    en: 'This browser cannot hear Telugu. Type the question, or switch to English for the mic.',
+    hi: 'यह ब्राउज़र तेलुगु सुन नहीं सकता। सवाल टाइप करें, या माइक के लिए अंग्रेज़ी चुनें।',
+    te: 'ఈ బ్రౌజర్ తెలుగు వినలేదు. ప్రశ్న టైప్ చేయండి, లేదా మైక్ కోసం ఇంగ్లీష్ ఎంచుకోండి.',
+  },
   vaTapPhoneHint: {
     en: 'Tap the phone to talk to Ustaad',
     hi: 'उस्ताद से बात करने के लिए फ़ोन पर टैप करें',

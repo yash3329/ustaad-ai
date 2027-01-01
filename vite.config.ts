@@ -13,4 +13,9 @@ export default defineConfig({
   preview: {
     host: '0.0.0.0',
   },
+  build: {
+    // One small bundle is faster on cheap phones than many requests; the whole
+    // app is ~145 kB gzipped with all three languages inlined.
+    chunkSizeWarningLimit: 700,
+  },
 });
