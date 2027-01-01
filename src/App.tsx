@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { t } from './data/i18n';
 import { canSpeak, speak, stopSpeaking } from './utils/speech';
+import { initSiteAi } from './utils/ai';
 import { startReveals } from './utils/motion';
 import { Language, Trade } from './types';
 import { NoticeBar } from './components/NoticeBar';
@@ -59,6 +60,11 @@ export default function App() {
 
   // Scroll reveals: one IntersectionObserver for the whole page.
   useEffect(() => startReveals(), []);
+
+  // Optional site-wide AI key (build secret or ustaad-config.json).
+  useEffect(() => {
+    void initSiteAi();
+  }, []);
 
   const dismissNotice = () => {
     setNoticeVisible(false);

@@ -40,6 +40,14 @@ jobs:
         run: npm install
       - name: Build site
         run: npm run build
+        env:
+          # Optional: one shared AI key for every visitor. Add it as a repository
+          # secret (Settings → Secrets and variables → Actions → USTAAD_AI_KEY).
+          # Anything shipped to a static site is readable by visitors, so use a
+          # scoped, spend-capped key — or point USTAAD_AI_BASE at your own proxy.
+          VITE_USTAAD_AI_KEY: ${{ secrets.USTAAD_AI_KEY }}
+          VITE_USTAAD_AI_BASE: ${{ vars.USTAAD_AI_BASE }}
+          VITE_USTAAD_AI_MODEL: ${{ vars.USTAAD_AI_MODEL }}
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

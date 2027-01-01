@@ -421,6 +421,12 @@ export const UI: Record<string, Record<Language, TranslationValue>> = {
   vaAiFreeMode: { en: 'FREE · no key', hi: 'फ़्री · बिना key', te: 'ఫ్రీ · key లేదు' },
   vaAiKeyMode: { en: 'My own key', hi: 'अपनी key', te: 'నా సొంత key' },
   vaAiFreeBadge: { en: 'AI FREE', hi: 'AI फ़्री', te: 'AI ఫ్రీ' },
+  vaAiSharedBadge: { en: 'AI SHARED', hi: 'AI साझा', te: 'AI షేర్డ్' },
+  vaAiSharedNote: {
+    en: 'This site already carries one shared AI key, so you do not need to add anything. A key you paste here replaces it for you only.',
+    hi: 'इस साइट में पहले से एक साझा AI key है, आपको कुछ डालने की ज़रूरत नहीं। यहाँ डाली key सिर्फ़ आपके लिए उसे बदल देती है।',
+    te: 'ఈ సైట్‌లో ఇప్పటికే ఒక షేర్డ్ AI key ఉంది, మీరు ఏమీ పెట్టాల్సిన అవసరం లేదు. ఇక్కడ పెట్టే key మీకు మాత్రమే దాన్ని మారుస్తుంది.',
+  },
   vaAiFreeHelp: {
     en: 'Free mode uses a public AI relay, so the question leaves the phone and the answer can take a few seconds. Switch it off below to keep everything on the device.',
     hi: 'फ़्री मोड में सवाल एक सार्वजनिक AI सर्विस को जाता है, इसलिए जवाब में कुछ सेकंड लग सकते हैं। सब कुछ फ़ोन पर ही रखना हो तो नीचे इसे बंद करें।',

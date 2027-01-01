@@ -171,6 +171,60 @@ The key is kept **only in your browser**. It is not in the code, not in the webs
 
 ---
 
+## Can I put ONE key in the site so everyone uses it? — Yes
+
+Instead of every visitor pasting a key, you can ship **one key with the site**. Ustaad then uses it automatically (the header chip shows **AI SHARED**), and every visitor gets real AI answers with nothing to set up. A visitor's own key still wins if they add one.
+
+Pick **one** of these:
+
+### A. Easiest — a config file (no rebuild of your own needed)
+
+Open `public/ustaad-config.json` and fill in your key:
+
+```json
+{
+  "apiKey": "sk-...your-key...",
+  "baseUrl": "https://api.openai.com/v1",
+  "model": "gpt-4o-mini",
+  "limitPerHour": 60
+}
+```
+
+Commit it. The site reads this file when it loads, so you can change the key later without touching code.
+
+### B. Safer for a public repo — a GitHub secret
+
+1. Repo → **Settings → Secrets and variables → Actions → New repository secret** → name `USTAAD_AI_KEY`, value = your key.
+2. (Optional) Variables `USTAAD_AI_BASE` and `USTAAD_AI_MODEL` if you use Groq/OpenRouter/a proxy.
+3. Push any change to `main` (or run the workflow). The build picks the key up; it never appears in the source.
+
+### C. Safest for real traffic — a tiny proxy
+
+Put the key in a small serverless function (Vercel / Cloudflare Worker) that answers `/chat/completions`, then set `baseUrl` to that function's URL and leave `apiKey` empty:
+
+```js
+// api/chat.js  (Vercel — the key lives in a project env var, not in the site)
+export default async function handler(req, res) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.USTAAD_AI_KEY}` },
+    body: JSON.stringify(req.body),
+  });
+  res.status(r.status).json(await r.json());
+}
+```
+
+Set `baseUrl` to `https://your-project.vercel.app/api` and leave `apiKey` as `""`.
+
+### Please read this before you paste a paid key
+
+- **Anything in a static site can be copied.** Whoever opens devtools can read the key, even with Option B (it is inside the downloaded JavaScript).
+- So use a **spend-capped / restricted key**, or Option C.
+- Ustaad also keeps a **per-browser brake** (`limitPerHour`, default 60 questions an hour) and always falls back to the free keyless AI and then the on-device rules, so a blocked key never breaks the site.
+- The key is never printed anywhere in the UI.
+
+---
+
 ## How does the voice agent work?
 
 1. You press the mic. The browser listens (Chrome, Edge and Safari can do this; no key needed).
