@@ -6,49 +6,49 @@
 
 @font-face {
   font-family: 'NType82';
-  src: url('/fonts/NType82-Regular.otf') format('opentype');
+  src: url('./assets/fonts/NType82-Regular.otf') format('opentype');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Ndot';
-  src: url('/fonts/Ndot57-Regular.otf') format('opentype');
+  src: url('./assets/fonts/Ndot57-Regular.otf') format('opentype');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'NdotCaps';
-  src: url('/fonts/Ndot57Caps-Regular.otf') format('opentype');
+  src: url('./assets/fonts/Ndot57Caps-Regular.otf') format('opentype');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'LetteraMono';
-  src: url('/fonts/LetteraMonoLL-Regular.otf') format('opentype');
+  src: url('./assets/fonts/LetteraMonoLL-Regular.otf') format('opentype');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Noto Sans Telugu';
-  src: url('/fonts/NotoSansTelugu-400.woff2') format('woff2');
+  src: url('./assets/fonts/NotoSansTelugu-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Noto Sans Telugu';
-  src: url('/fonts/NotoSansTelugu-700.woff2') format('woff2');
+  src: url('./assets/fonts/NotoSansTelugu-700.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Noto Sans Devanagari';
-  src: url('/fonts/NotoSansDevanagari-400.woff2') format('woff2');
+  src: url('./assets/fonts/NotoSansDevanagari-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Noto Sans Devanagari';
-  src: url('/fonts/NotoSansDevanagari-700.woff2') format('woff2');
+  src: url('./assets/fonts/NotoSansDevanagari-700.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
