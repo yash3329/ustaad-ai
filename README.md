@@ -130,7 +130,7 @@ src/data/i18n.ts        English, Hindi and Telugu words
 src/components/VoiceAgent.tsx  The pop-up phone: mic, camera, live talk
 src/data/presets.ts     The 3 one-tap demo cases
 src/data/workflows.ts   What / Where / How / Fix answers + safety gates
-src/utils/ai.ts         Optional online AI (bring your own key)
+src/utils/ai.ts         Online AI: free keyless relay + optional own key
 src/utils/scanner.ts    On-device photo check
 src/utils/assistant.ts  On-device question answers
 src/utils/speech.ts     Browser mic and speaker helpers
@@ -152,30 +152,29 @@ Only `transform` and `opacity` change, so a 4 GB phone still holds 60 fps, and t
 
 ---
 
-## Wants answers to *any* question, like an online AI?
+## It answers anything, like an online AI — no key needed
 
-Ustaad answers every field safety question with **no key and no internet**. If you want it to answer general questions too — anything you type — switch on **Online AI**:
+You do not need a key, an account or any setup. Ustaad already answers **any** question online — general knowledge, wiring doubts, "which wire for a 2-ton AC", anything you type or speak.
+
+- It answers in **English, Hindi and Telugu**.
+- The reply still comes as the same **four safe steps** with the **STOP · isolate first** lock, tools, PPE and "call a licensed technician" line.
+- If the internet is slow or the free service is busy, Ustaad quietly answers from the **built-in field rules** instead, so it never leaves you without an answer.
+- Everything above the answer is the same on-device engine: **0 API keys, works offline**.
+
+### Want to use your own AI account instead? (optional)
 
 1. Open the phone and tap the **gear**.
-2. Paste an **OpenAI-compatible API key** (OpenAI, Groq or OpenRouter — buttons are right there).
-3. Pick the model and base URL if you want to change them.
-4. Tick **Use online AI for answers** and tap **Save in this browser**.
+2. Tap **My own key** and paste an **OpenAI-compatible key** (OpenAI, Groq or OpenRouter — buttons are right there).
+3. Pick the model and base URL if you want to change them, then tap **Save in this browser**.
 
-Now any question gets a real AI answer, in English, Hindi and Telugu.
-
-Two things stay the same, even with online AI on:
-
-- The answer still arrives as the same four safe steps, with the **STOP · isolate first** lock, the tools, the PPE and the "call a licensed technician" line.
-- If the AI is slow or down, Ustaad quietly uses the built-in field answer instead and tells you so.
-
-The key is kept **only in your browser** (localStorage). It is not in the code, not in the website files, and it is sent to the endpoint you chose and nowhere else.
+The key is kept **only in your browser**. It is not in the code, not in the website files, and it is only sent to the provider you chose. In free mode only your question goes to the public AI relay — turn **Use online AI** off to keep everything on the phone.
 
 ---
 
 ## How does the voice agent work?
 
 1. You press the mic. The browser listens (Chrome, Edge and Safari can do this; no key needed).
-2. Your sentence is matched on the device against the Ustaad field rules — sparks, MCB trip, earthing, gas, water, battery, brakes, tester, emergency.
+2. Ustaad first tries the online AI (free, no key). If that is not reachable, your sentence is matched on the device against the Ustaad field rules — sparks, MCB trip, earthing, gas, water, battery, brakes, tester, emergency, slow fan, inverter, geyser, pump, dripping tap, low pressure, engine heat, bike not starting.
 3. The answer is built as the 4-part workflow, then read out with the browser speaker.
 4. If you use the camera instead, the photo is checked on the device and the same 4-part workflow is filled in from the marked area.
 

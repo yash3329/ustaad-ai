@@ -200,6 +200,142 @@ const DETAIL: Record<string, Detail> = {
       te: 'చోటు స్పష్టంగా చెబితే అడుగులు చిన్నగా, సురక్షితంగా ఉంటాయి. ఖచ్చితంగా తెలియకపోతే ఫోటో స్కాన్ చేయండి, నేను చోటును గుర్తిస్తాను.',
     },
   },
+  'fan-slow': {
+    what: {
+      en: 'A slow ceiling fan is a capacitor losing capacitance, so the motor gets only a weak starting push.',
+      hi: 'धीमा चलता पंखा कैपेसिटर की घटती कैपेसिटेंस है, इसलिए मोटर को शुरू करने का धक्का कमज़ोर मिलता है।',
+      te: 'నెమ్మదిగా తిరిగే ఫ్యాన్ అంటే కెపాసిటర్ కెపాసిటెన్స్ తగ్గడం; అందుకే మోటారుకు స్టార్టింగ్ ధక్కా బలహీనంగా ఉంటుంది.',
+    },
+    where: {
+      en: 'Inside the canopy above the downrod: the black capacitor next to the terminal block, and the regulator on the wall.',
+      hi: 'डाउनरॉड के ऊपर कैनोपी के अंदर: टर्मिनल ब्लॉक के पास काला कैपेसिटर, और दीवार पर रेगुलेटर।',
+      te: 'డౌన్‌రాడ్ పైన క్యానోపీ లోపల: టర్మినల్ బ్లాక్ పక్కన నల్ల కెపాసిటర్, గోడపై రెగ్యులేటర్.',
+    },
+    how: {
+      en: 'The capacitor shifts the phase that drives the motor. When it dries out the fan still turns, only very slowly, and the winding slowly heats.',
+      hi: 'कैपेसिटर मोटर चलाने वाला फ़ेज़ शिफ़्ट देता है। सूख जाए तो पंखा घूमता तो है, पर बहुत धीमा, और वाइंडिंग धीरे-धीरे गरम होती है।',
+      te: 'కెపాసిటర్ మోటారును తిప్పే ఫేజ్ షిఫ్ట్ ఇస్తుంది. అది ఆరిపోతే ఫ్యాన్ తిరుగుతుంది కానీ చాలా నెమ్మదిగా, వైండింగ్ నెమ్మదిగా వేడెక్కుతుంది.',
+    },
+  },
+  inverter: {
+    what: {
+      en: 'An inverter that never reaches full charge is usually a bad battery or a loose terminal, and sometimes a failed charging board.',
+      hi: 'पूरा चार्ज न होने वाला इन्वर्टर अक्सर खराब बैटरी या ढीले टर्मिनल की वजह से होता है, कभी चार्जिंग बोर्ड की भी।',
+      te: 'పూర్తిగా ఛార్జ్ కాని ఇన్వర్టర్ సాధారణంగా పాడైన బ్యాటరీ లేదా లూస్ టర్మినల్ వల్లే, కొన్నిసార్లు ఛార్జింగ్ బోర్డు వల్లా.',
+    },
+    where: {
+      en: 'The battery terminals and the fuse between battery and inverter, then the charging indicator on the front panel.',
+      hi: 'बैटरी के टर्मिनल और बैटरी से इन्वर्टर के बीच का फ़्यूज़, फिर आगे के पैनल पर चार्जिंग इंडिकेटर।',
+      te: 'బ్యాటరీ టర్మినల్స్, బ్యాటరీ–ఇన్వర్టర్ మధ్య ఫ్యూజ్; తర్వాత ముందు ప్యానెల్‌లో ఛార్జింగ్ ఇండికేటర్.',
+    },
+    how: {
+      en: 'The board charges at a fixed current. A loose joint or a battery that can no longer hold charge keeps the panel showing "charging" while the backup shrinks.',
+      hi: 'बोर्ड एक तय करंट से चार्ज करता है। ढीला जोड़ या चार्ज न रोकने वाली बैटरी से पैनल चार्जिंग दिखाता रहता है पर बैकअप घटता जाता है।',
+      te: 'బోర్డు ఒక స్థిర కరెంట్‌తో ఛార్జ్ చేస్తుంది. లూస్ జాయింట్ లేదా ఛార్జ్ నిల్వ చేయలేని బ్యాటరీ ఉంటే ప్యానెల్ ఛార్జింగ్ చూపిస్తూనే ఉంటుంది కానీ బ్యాకప్ తగ్గుతూనే ఉంటుంది.',
+    },
+  },
+  geyser: {
+    what: {
+      en: 'A geyser that runs but stays cold has a failed element or a thermostat that has tripped open.',
+      hi: 'चलता पर ठंडा रहने वाला गीज़र टूटे एलिमेंट या खुले थर्मोस्टेट की वजह से होता है।',
+      te: 'నడుస్తున్నా వేడి కాని గీజర్ అంటే ఎలిమెంట్ పోవడం లేదా థర్మోస్టాట్ తెరుచుకోవడం.',
+    },
+    where: {
+      en: 'The thermostat knob and heating element behind the side cover, and the geyser MCB on the board.',
+      hi: 'साइड कवर के पीछे थर्मोस्टेट नॉब और हीटिंग एलिमेंट, और बोर्ड पर गीज़र का MCB।',
+      te: 'సైడ్ కవర్ వెనుక థర్మోస్టాట్ నాబ్, హీటింగ్ ఎలిమెంట్; బోర్డులో గీజర్ MCB.',
+    },
+    how: {
+      en: 'The thermostat switches the element on and off. If it fails open, or the element coil breaks, the water simply never heats.',
+      hi: 'थर्मोस्टेट एलिमेंट चालू-बंद करता है। वह खुला रह जाए या एलिमेंट की कॉइल टूटे, तो पानी कभी गरम नहीं होता।',
+      te: 'థర్మోస్టాట్ ఎలిమెంట్‌ను ఆన్–ఆఫ్ చేస్తుంది. అది తెరిచే ఉంటే లేదా ఎలిమెంట్ కాయిల్ తెగితే నీళ్లు వేడెక్కవు.',
+    },
+  },
+  pump: {
+    what: {
+      en: 'A pump that hums or will not start is usually running dry, tripped at the starter, or has a failed capacitor.',
+      hi: 'गुनगुनाता या न चालू होता पंप अक्सर सूखा चल रहा होता है, स्टार्टर ट्रिप है या कैपेसिटर खराब है।',
+      te: 'గుర్రుగుర్రుమంటున్నా స్టార్ట్ కాని పంప్ అంటే ఎండగా నడవడం, స్టార్టర్ ట్రిప్ లేదా కెపాసిటర్ పోవడం.',
+    },
+    where: {
+      en: 'The starter box and MCB first, then the suction line and the water level in the sump or borewell.',
+      hi: 'पहले स्टार्टर बॉक्स और MCB, फिर सक्शन लाइन और सम्प या बोरवेल का पानी स्तर।',
+      te: 'ముందు స్టార్టర్ బాక్స్, MCB; తర్వాత సక్షన్ లైన్, సంప్ లేదా బోరులో నీటి మట్టం.',
+    },
+    how: {
+      en: 'A dry pump loses its water seal, the winding overheats and the starter trips. Repeating that burns the motor.',
+      hi: 'सूखा पंप पानी की सील खो देता है, वाइंडिंग गरम होती है और स्टार्टर ट्रिप करता है। दोहराने से मोटर जल जाती है।',
+      te: 'ఎండి నడిచే పంప్ నీటి సీల్ పోతుంది, వైండింగ్ వేడెక్కి స్టార్టర్ ట్రిప్ అవుతుంది. మళ్లీ మళ్లీ చేస్తే మోటార్ కాలిపోతుంది.',
+    },
+  },
+  'tap-drip': {
+    what: {
+      en: 'A tap that keeps dripping has a worn washer, a scored seat or a cracked ceramic cartridge.',
+      hi: 'टपकता नल घिसी वॉशर, खराब सीट या फटी सिरेमिक कार्ट्रिज की वजह से होता है।',
+      te: 'కారే కుళాయి అంటే అరిగిన వాషర్, పాడైన సీట్ లేదా పగిలిన సెరామిక్ కార్ట్రిడ్జ్.',
+    },
+    where: {
+      en: 'Inside the tap body, under the handle; and the angle valve below the sink.',
+      hi: 'हैंडल के नीचे नल के शरीर में; और सिंक के नीचे का एंगल वाल्व।',
+      te: 'హ్యాండిల్ కింద కుళాయి లోపల; సింక్ కింద యాంగిల్ వాల్వ్.',
+    },
+    how: {
+      en: 'Water cuts a groove through the washer over months, so the tap never seats fully even when you close it hard.',
+      hi: 'महीनों में पानी वॉशर में नाली बना देता है, इसलिए कसकर बंद करने पर भी नल पूरा बंद नहीं होता।',
+      te: 'నెలల్లో నీరు వాషర్‌లో గాడి చేస్తుంది; అందుకే గట్టిగా మూసినా కుళాయి పూర్తిగా మూసుకోదు.',
+    },
+  },
+  'low-pressure': {
+    what: {
+      en: 'Weak flow means the water is being throttled somewhere between the tank and the tap.',
+      hi: 'कमज़ोर बहाव का मतलब पानी टंकी से नल तक कहीं रुक रहा है।',
+      te: 'బలహీన ఫ్లో అంటే ట్యాంక్ నుంచి కుళాయి వరకు ఎక్కడో నీరు ఆగుతోంది.',
+    },
+    where: {
+      en: 'Every valve on that line, the tap aerator, the overhead tank outlet and the float valve.',
+      hi: 'उस लाइन के सारे वाल्व, नल का एरेटर, ऊपर की टंकी का आउटलेट और फ्लोट वाल्व।',
+      te: 'ఆ లైన్‌లోని అన్ని వాల్వ్‌లు, కుళాయి ఏరేటర్, పైన ట్యాంక్ అవుట్‌లెట్, ఫ్లోట్ వాల్వ్.',
+    },
+    how: {
+      en: 'A half-closed valve, a clogged aerator or trapped air all narrow the path, so the pressure drops at the far end.',
+      hi: 'आधा बंद वाल्व, जमा एरेटर या फँसी हवा रास्ता सँकरा कर देते हैं, इसलिए आख़िर में दबाव गिर जाता है।',
+      te: 'సగం మూసిన వాల్వ్, మురికైన ఏరేటర్ లేదా ఇరుక్కున్న గాలి దారిని ఇరుకు చేస్తాయి; అందుకే చివర్లో ఒత్తిడి పడిపోతుంది.',
+    },
+  },
+  'engine-hot': {
+    what: {
+      en: 'The engine is making more heat than the cooling system can remove, which warps the head if you keep driving.',
+      hi: 'इंजन ज़रूरत से ज़्यादा गरम हो रहा है — कूलिंग सिस्टम उतनी गरमी निकाल नहीं पा रहा, चलाते रहे तो सिर बिगड़ता है।',
+      te: 'ఇంజిన్ అవసరానికి మించి వేడెక్కుతోంది — కూలింగ్ వ్యవస్థ ఆ వేడిని తీసేయలేకపోతోంది; నడిపిస్తే హెడ్ దెబ్బతింటుంది.',
+    },
+    where: {
+      en: 'Coolant level, radiator fins and cap, the fan and belt, and the temperature sensor wire.',
+      hi: 'कूलेंट स्तर, रेडिएटर की फिन और ढक्कन, पंखा और बेल्ट, और टेम्परेचर सेंसर का तार।',
+      te: 'కూలెంట్ మట్టం, రేడియేటర్ ఫిన్‌లు, మూత, ఫ్యాన్, బెల్ట్, టెంపరేచర్ సెన్సర్ తీగ.',
+    },
+    how: {
+      en: 'Low coolant, blocked fins or a fan that does not spin stops heat exchange, so the gauge climbs and the oil thins.',
+      hi: 'कम कूलेंट, बंद फिन या न घूमने वाला पंखा गरमी निकालना रोक देता है, इसलिए गेज चढ़ता है और तेल पतला हो जाता है।',
+      te: 'తక్కువ కూలెంట్, మూసుకున్న ఫిన్‌లు లేదా తిరగని ఫ్యాన్ వేడి తీసేయడాన్ని ఆపేస్తాయి; అందుకే గేజ్ పెరుగుతుంది, ఆయిల్ పలచబడుతుంది.',
+    },
+  },
+  'bike-start': {
+    what: {
+      en: 'No start means the engine is not getting spark, fuel or a good crank — on a two-wheeler it is usually electrical.',
+      hi: 'स्टार्ट न होना मतलब इंजन को स्पार्क, पेट्रोल या ठीक क्रैंक नहीं मिल रहा — दोपहिया में अक्सर बिजली का मामला है।',
+      te: 'స్టార్ట్ కాకపోవడం అంటే ఇంజిన్‌కు స్పార్క్, పెట్రోల్ లేదా సరైన క్రాంక్ అందడం లేదు — ద్విచక్ర వాహనంలో సాధారణంగా కరెంట్ సమస్య.',
+    },
+    where: {
+      en: 'Battery terminals, kill switch, side-stand switch, then the spark plug cap and the fuse.',
+      hi: 'बैटरी टर्मिनल, किल स्विच, साइड-स्टैंड स्विच, फिर स्पार्क प्लग कैप और फ़्यूज़।',
+      te: 'బ్యాటరీ టర్మినల్స్, కిల్ స్విచ్, సైడ్-స్టాండ్ స్విచ్, తర్వాత స్పార్క్ ప్లగ్ క్యాప్, ఫ్యూజ్.',
+    },
+    how: {
+      en: 'The starter needs a healthy battery. A loose terminal or a switch left open cuts the ignition circuit, so nothing fires.',
+      hi: 'सेल्फ स्टार्टर को ठीक बैटरी चाहिए। ढीला टर्मिनल या खुला स्विच इग्निशन सर्किट काट देता है, इसलिए कुछ फ़ायर नहीं होता।',
+      te: 'సెల్ఫ్ స్టార్టర్‌కు మంచి బ్యాటరీ కావాలి. లూస్ టర్మినల్ లేదా తెరిచి ఉన్న స్విచ్ ఇగ్నిషన్ సర్క్యూట్ కట్ చేస్తుంది; అందుకే మంట రాదు.',
+    },
+  },
   fallback: {
     what: {
       en: 'I need one more clue before I answer. Guessing on live work is not safe, so I will not guess.',
@@ -273,7 +409,8 @@ export function buildQuestionWorkflow(
     te: speakable([pick(detail.what, 'te'), steps ? steps.te[0] : '']),
   };
 
-  const info = SAFETY_INFO[reply.key] ?? SAFETY_INFO.fallback;
+  // Newer on-device topics reuse the trade's gate, tools, PPE and escalation.
+  const info = SAFETY_INFO[reply.key] ?? SCAN_SAFETY[trade] ?? SAFETY_INFO.fallback;
 
   return {
     reply,
