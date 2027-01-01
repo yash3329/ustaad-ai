@@ -1,9 +1,6 @@
 {
-  "name": "Ustaad - AI Foreman for Electricians",
-  "description": "Mobile-first AI foreman for Indian home electricians. Live voice and vision guidance in Telugu, Hindi, and English with safety gates and verified Skill Passport.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "Ustaad AI — Voice & Vision Safety Copilot",
+  "description": "A real-time voice and vision safety copilot for Indian electricians, plumbers and mechanics in English, Hindi and Telugu. Runs on-device with zero API keys.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["ON_DEVICE_VISION_HEURISTICS", "ON_DEVICE_VOICE_AND_TEXT_ASSISTANT", "THREE_LANGUAGES", "ZERO_API_KEYS"]
 }

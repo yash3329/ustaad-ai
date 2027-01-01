@@ -1,0 +1,317 @@
+import { Language, LocalizedText, Trade } from '../types';
+
+export const LANGUAGE_NAME: Record<Language, string> = {
+  en: 'EN',
+  hi: 'हिंदी',
+  te: 'తెలుగు',
+};
+
+export const SPEECH_LANG: Record<Language, string> = {
+  en: 'en-IN',
+  hi: 'hi-IN',
+  te: 'te-IN',
+};
+
+export const TRADE_LABEL: Record<Trade, LocalizedText> = {
+  electrician: { en: 'Electrician', hi: 'इलेक्ट्रीशियन', te: 'ఎలక్ట్రీషియన్' },
+  plumber: { en: 'Plumber', hi: 'प्लंबर', te: 'ప్లంబర్' },
+  mechanic: { en: 'Mechanic', hi: 'मैकेनिक', te: 'మెకానిక్' },
+  all: { en: 'All trades', hi: 'सभी काम', te: 'అన్ని పనులు' },
+};
+
+type TranslationValue = string | string[];
+
+export const UI: Record<string, Record<Language, TranslationValue>> = {
+  noticeText: {
+    en: 'Ustaad AI runs fully on your device. No API keys. No sign-in. Camera and mic stay on your phone.',
+    hi: 'Ustaad AI पूरी तरह आपके फ़ोन पर चलता है। कोई API key नहीं। लॉगिन नहीं। कैमरा और माइक आपके पास ही रहते हैं।',
+    te: 'Ustaad AI మీ ఫోన్‌లోనే పనిచేస్తుంది. API key అవసరం లేదు. లాగిన్ లేదు. క్యామెరా, మైక్ మీ దగ్గరే ఉంటాయి.',
+  },
+  noticeAccept: { en: 'Got it', hi: 'ठीक है', te: 'సరే' },
+  navScanner: { en: 'Vision', hi: 'कैमरा', te: 'క్యామెరా' },
+  navDemos: { en: '3 Demos', hi: '3 डेमो', te: '3 డెమోలు' },
+  navTrades: { en: 'Trades', hi: 'काम', te: 'పనులు' },
+  navAssistant: { en: 'Voice', hi: 'आवाज़', te: 'వాయిస్' },
+  navSafety: { en: 'Safety', hi: 'सुरक्षा', te: 'భద్రత' },
+  navAbout: { en: 'About', hi: 'परिचय', te: 'పరిచయం' },
+  menuOpen: { en: 'Open menu', hi: 'मेनू खोलें', te: 'మెనూ తెరవండి' },
+  menuClose: { en: 'Close menu', hi: 'मेनू बंद करें', te: 'మెనూ మూసివేయండి' },
+
+  heroLabel: {
+    en: 'USTAAD ( AI ) COPILOT',
+    hi: 'उस्ताद ( एआई ) साथी',
+    te: 'ఉస్తాద్ ( ఏఐ ) సహాయకుడు',
+  },
+  heroTitle: {
+    en: 'Safety-level precision for the hands that build India.',
+    hi: 'भारत बनाने वाले हाथों के लिए सुरक्षा की सटीकता।',
+    te: 'భారత్‌ను నిర్మించే చేతులకు భద్రతా సహాయం, ఒక్క క్లిక్‌తో.',
+  },
+  heroSub: {
+    en: 'Point your camera at a switchboard, pipe or battery. Ustaad spots danger and tells you the next safe step in English, Hindi or Telugu.',
+    hi: 'स्विचबोर्ड, पाइप या बैटरी पर कैमरा रखें। Ustaad खतरा पहचानकर अगला सुरक्षित कदम हिंदी, अंग्रेज़ी या तेलुगु में बताता है।',
+    te: 'స్విచ్‌బోర్డు, పైపు లేదా బ్యాటరీ వైపు క్యామెరా పెట్టండి. Ustaad ప్రమాదాన్ని గుర్తించి తదుపరి సురక్షిత అడుగును ఇంగ్లీష్, హిందీ లేదా తెలుగులో చెబుతుంది.',
+  },
+  heroDiscover: { en: 'Open live scanner', hi: 'लाइव स्कैनर खोलें', te: 'లైవ్ స్కానర్ తెరవండి' },
+  heroDemos: { en: 'Try a 1-click demo', hi: '1-क्लिक डेमो चलाएँ', te: '1-క్లిక్ డెమో చూడండి' },
+
+  editorialEyebrow: {
+    en: 'HYDERABAD, INDIA',
+    hi: 'हैदराबाद, भारत',
+    te: 'హైదరాబాద్, భారత్',
+  },
+  editorialTitle: {
+    en: 'A pocket foreman for the people who keep the lights on, the water flowing and the engines running.',
+    hi: 'उन हाथों के लिए एक जेबी फ़ोरमैन जो बिजली, पानी और इंजन चलाते रहते हैं।',
+    te: 'విద్యుత్, నీరు, ఇంజన్లు నడిపించే వారికి జేబులో ఉండే మార్గదర్శి.',
+  },
+  editorialBody: {
+    en: 'Built for Indian electricians, plumbers and mechanics. Works in English, Hindi and Telugu — even when the network does not.',
+    hi: 'भारतीय इलेक्ट्रीशियन, प्लंबर और मैकेनिक के लिए। अंग्रेज़ी, हिंदी और तेलुगु में — नेटवर्क न हो तब भी।',
+    te: 'భారతీయ ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌ల కోసం. ఇంగ్లీష్, హిందీ, తెలుగులో — ఇంటర్నెట్ లేకపోయినా పనిచేస్తుంది.',
+  },
+  editorialLink: { en: 'Meet Ustaad', hi: 'उस्ताद से मिलें', te: 'ఉస్తాద్‌ను కలవండి' },
+  statTradesLabel: { en: 'TRADES', hi: 'काम', te: 'పనులు' },
+  statLangLabel: { en: 'LANGUAGES', hi: 'भाषाएँ', te: 'భాషలు' },
+  statKeysLabel: { en: 'API KEYS', hi: 'API KEY', te: 'API KEY' },
+
+  tradesTitle: { en: 'Pick your trade', hi: 'अपना काम चुनें', te: 'మీ పని ఎంచుకోండి' },
+  tradesNote: { en: 'Tap a card to set your safety lens', hi: 'सुरक्षा लेंस सेट करने के लिए चुनें', te: 'భద్రతా లెన్స్ సెట్ చేయడానికి నొక్కండి' },
+  tradeAllNote: { en: 'Every trade, one rule: stop before you touch.', hi: 'हर काम का एक नियम: छूने से पहले रोकें।', te: 'ప్రతి పనికీ ఒక నియమం: తాకే ముందు ఆగండి.' },
+  tradeElectricianNote: { en: 'Sparks, loose wires, MCB & earthing', hi: 'चिंगारी, ढीले तार, MCB व अर्थिंग', te: 'స్పార్కులు, లూస్ వైర్లు, MCB, అర్థింగ్' },
+  tradePlumberNote: { en: 'Leaks, pipe joints & gas valves', hi: 'लीक, पाइप जोड़ व गैस वाल्व', te: 'లీకులు, పైపు జాయింట్లు, గ్యాస్ వాల్వ్' },
+  tradeMechanicNote: { en: 'Batteries, terminals & hot engines', hi: 'बैटरी, टर्मिनल व गरम इंजन', te: 'బ్యాటరీ, టర్మినల్స్, వేడి ఇంజన్' },
+
+  campaignEyebrow: {
+    en: 'ON SITE · HANDS-FREE',
+    hi: 'काम की जगह · हाथ खाली',
+    te: 'పని చోట · చేతులు ఖాళీ',
+  },
+  campaignTitle: {
+    en: 'Talk to Ustaad while your hands stay on the job.',
+    hi: 'हाथ काम पर रखें, बात Ustaad से करें।',
+    te: 'చేతులు పనిలో ఉంచండి, మాటలు ఉస్తాద్‌తో మాట్లాడండి.',
+  },
+  campaignButton: { en: 'Open voice assistant', hi: 'वॉइस सहायक खोलें', te: 'వాయిస్ సహాయకుడు తెరవండి' },
+
+  demosTitle: { en: '3 instant demos.', hi: '3 तुरंत डेमो।', te: '3 వెంటనే చూడగల డెమోలు.' },
+  demosSubtitle: {
+    en: 'One tap. Real hazard photos. Full guidance in your language.',
+    hi: 'एक टैप। असली खतरे की तस्वीरें। आपकी भाषा में पूरा निर्देश।',
+    te: 'ఒకే నొక్కు. నిజమైన ప్రమాద చిత్రాలు. మీ భాషలో పూర్తి సూచనలు.',
+  },
+  runDemo: { en: 'Run 1-click scan', hi: '1-क्लिक स्कैन चलाएँ', te: '1-క్లిక్ స్కాన్ చేయండి' },
+
+  scannerEyebrow: { en: 'VISION COPILOT', hi: 'कैमरा सहायक', te: 'క్యామెరా సహాయకుడు' },
+  scannerTitle: { en: 'See danger before you touch it.', hi: 'छूने से पहले खतरा देखें।', te: 'తాకే ముందే ప్రమాదాన్ని చూడండి.' },
+  scannerLead: {
+    en: 'Use your live camera or upload a photo. Ustaad marks the risky spots and gives you short, safe steps.',
+    hi: 'लाइव कैमरा इस्तेमाल करें या फ़ोटो अपलोड करें। Ustaad खतर की जगह दिखाकर छोटे, सुरक्षित कदम बताता है।',
+    te: 'లైవ్ క్యామెరా వాడండి లేదా ఫోటో అప్‌లోడ్ చేయండి. Ustaad ప్రమాదకర చోట్లను గుర్తించి చిన్న, సురక్షిత అడుగులు చెబుతుంది.',
+  },
+  scannerATitle: { en: 'Live camera', hi: 'लाइव कैमरा', te: 'లైవ్ క్యామెరా' },
+  scannerABody: {
+    en: 'Point the phone camera at the work area, then tap capture. Everything is processed on your device.',
+    hi: 'फ़ोन का कैमरा काम वाली जगह पर रखें, फिर कैप्चर दबाएँ। सब कुछ आपके फ़ोन पर ही होता है।',
+    te: 'ఫోన్ క్యామెరాను పని చోటుకు పెట్టి, క్యాప్చర్ నొక్కండి. అంతా మీ ఫోన్‌లోనే జరుగుతుంది.',
+  },
+  scannerACta: { en: 'Open camera', hi: 'कैमरा खोलें', te: 'క్యామెరా తెరవండి' },
+  scannerBTitle: { en: 'Photo check', hi: 'फ़ोटो जाँच', te: 'ఫోటో తనిఖీ' },
+  scannerBBody: {
+    en: 'Already have a photo? Pick one from your gallery and get instant safety clues and next steps.',
+    hi: 'पहले से फ़ोटो है? गैलरी से चुनें और तुरंत सुरक्षा संकेत व अगले कदम पाएँ।',
+    te: 'ఫోటో ఉందా? గ్యాలరీ నుంచి ఎంచుకోండి, వెంటనే భద్రతా సూచనలు పొందండి.',
+  },
+  scannerBCta: { en: 'Upload photo', hi: 'फ़ोटो अपलोड करें', te: 'ఫోటో అప్‌లోడ్ చేయండి' },
+  stageEmpty: {
+    en: 'Camera off · Choose a demo, open the camera, or upload a photo',
+    hi: 'कैमरा बंद · डेमो चुनें, कैमरा खोलें या फ़ोटो अपलोड करें',
+    te: 'క్యామెరా ఆఫ్ · డెమో ఎంచుకోండి, క్యామెరా తెరవండి లేదా ఫోటో అప్‌లోడ్ చేయండి',
+  },
+  openCamera: { en: 'Live camera', hi: 'लाइव कैमरा', te: 'లైవ్ క్యామెరా' },
+  uploadPhoto: { en: 'Upload photo', hi: 'फ़ोटो अपलोड', te: 'ఫోటో అప్‌లోడ్' },
+  captureScan: { en: 'Capture & scan', hi: 'कैप्चर व स्कैन', te: 'క్యాప్చర్ & స్కాన్' },
+  stopCamera: { en: 'Stop camera', hi: 'कैमरा बंद', te: 'క్యామెరా ఆపు' },
+  showBoxes: { en: 'Marks on', hi: 'निशान चालू', te: 'గుర్తులు ఆన్' },
+  hideBoxes: { en: 'Marks off', hi: 'निशान बंद', te: 'గుర్తులు ఆఫ్' },
+  readAloud: { en: 'Read aloud', hi: 'सुनाएँ', te: 'చదవండి' },
+  stopReading: { en: 'Stop audio', hi: 'आवाज़ रोकें', te: 'ఆడియో ఆపండి' },
+  contextLabel: { en: 'What do you see? (optional)', hi: 'आपको क्या दिख रहा है? (वैकल्पिक)', te: 'మీకు ఏమి కనిపిస్తోంది? (ఐచ్ఛికం)' },
+  contextPlaceholder: {
+    en: 'e.g. sparking switch, leaking pipe, loose battery terminal',
+    hi: 'जैसे: चिंगारी वाला स्विच, लीक पाइप, ढीला बैटरी टर्मिनल',
+    te: 'ఉదా: స్పార్క్ అయ్యే స్విచ్, లీక్ అయ్యే పైపు, లూస్ బ్యాటరీ టర్మినల్',
+  },
+  activeTrade: { en: 'Safety lens', hi: 'सुरक्षा लेंस', te: 'భద్రతా లెన్స్' },
+  stopFirst: { en: 'STOP FIRST', hi: 'पहले रुकें', te: 'ముందు ఆగండి' },
+  noResultTitle: {
+    en: 'Nothing scanned yet',
+    hi: 'अभी कुछ स्कैन नहीं हुआ',
+    te: 'ఇంకా ఏదీ స్కాన్ కాలేదు',
+  },
+  noResultBody: {
+    en: 'Tap one of the 3 demos below for an instant example, or point your camera at your work.',
+    hi: 'तुरंत उदाहरण देखने के लिए नीचे 3 डेमो में से एक दबाएँ, या कैमरा काम पर रखें।',
+    te: 'వెంటనే ఉదాహరణ చూడటానికి కింద 3 డెమోలలో ఒకదాన్ని నొక్కండి, లేదా క్యామెరా పెట్టండి.',
+  },
+  cameraDenied: {
+    en: 'Camera could not start. Check browser permission, or use Upload photo / a 1-click demo instead.',
+    hi: 'कैमरा शुरू नहीं हो सका। ब्राउज़र अनुमति जाँचें, या फ़ोटो अपलोड / डेमो इस्तेमाल करें।',
+    te: 'క్యామెరా మొదలవ్వలేదు. బ్రౌజర్ అనుమతి తనిఖీ చేయండి, లేదా ఫోటో అప్‌లోడ్ / డెమో వాడండి.',
+  },
+  scanWorking: {
+    en: 'Scanning this frame on your device…',
+    hi: 'आपके फ़ोन पर इस फ़ोटो की जाँच हो रही है…',
+    te: 'మీ ఫోన్‌లో ఈ ఫోటో తనిఖీ జరుగుతోంది…',
+  },
+  onDeviceDisclaimer: {
+    en: 'On-device visual clues only. Not a certified electrical, gas or mechanical inspection. Always isolate power, gas or fuel before touching.',
+    hi: 'केवल फ़ोन पर मिलने वाले दृश्य संकेत। यह प्रमाणित जाँच नहीं है। छूने से पहले बिजली, गैस या ईंधन बंद करें।',
+    te: 'కేవలం ఫోన్‌లో కనిపించే దృశ్య సూచనలు మాత్రమే. ఇది అధికారిక తనిఖీ కాదు. తాకే ముందు విద్యుత్, గ్యాస్ లేదా ఇంధనాన్ని ఆపండి.',
+  },
+  detected: { en: 'POSSIBLE HAZARDS', hi: 'संभावित खतरे', te: 'సంభావ్య ప్రమాదాలు' },
+  whatToDo: { en: 'Safe steps:', hi: 'सुरक्षित कदम:', te: 'సురక్షిత అడుగులు:' },
+  high: { en: 'HIGH', hi: 'ज़्यादा खतरा', te: 'అధిక ప్రమాదం' },
+  medium: { en: 'CHECK', hi: 'जाँचें', te: 'తనిఖీ చేయండి' },
+  low: { en: 'NOTE', hi: 'ध्यान दें', te: 'గమనిక' },
+
+  speakerLabel: { en: 'USTAAD ( BOLO )', hi: 'उस्ताद ( बोलो )', te: 'ఉస్తాద్ ( బొలో )' },
+  speakerTitle: {
+    en: 'Ask in English, Hindi or Telugu. Ustaad answers out loud, one safe step at a time.',
+    hi: 'अंग्रेज़ी, हिंदी या तेलुगु में पूछें। Ustaad एक-एक सुरक्षित कदम बोलकर समझाता है।',
+    te: 'ఇంగ్లీష్, హిందీ లేదా తెలుగులో అడగండి. ఉస్తాద్ ఒక్కో సురక్షిత అడుగును వాయిస్‌తో చెబుతుంది.',
+  },
+  speakerCta: { en: 'Ask Ustaad now', hi: 'अभी उस्ताद से पूछें', te: 'ఇప్పుడే ఉస్తాద్‌ను అడగండి' },
+
+  assistantTitle: { en: 'Voice & text assistant', hi: 'वॉइस व टेक्स्ट सहायक', te: 'వాయిస్ & టెక్స్ట్ సహాయకుడు' },
+  assistantStatus: { en: 'ON DEVICE · 3 LANGUAGES', hi: 'फ़ोन पर · 3 भाषाएँ', te: 'ఫోన్‌లోనే · 3 భాషలు' },
+  chatWelcome: {
+    en: 'Anna, tell me what you are working on. I will give you one safe step at a time.',
+    hi: 'भैया, बताइए आप क्या काम कर रहे हैं। मैं एक-एक सुरक्षित कदम बताऊँगा।',
+    te: 'అన్నా, మీరు ఏ పని చేస్తున్నారో చెప్పండి. నేను ఒక్కో సురక్షిత అడుగు చెబుతాను.',
+  },
+  chatPlaceholder: {
+    en: 'Type your question… (e.g. MCB tripping, gas leak)',
+    hi: 'अपना सवाल लिखें… (जैसे: MCB ट्रिप हो रहा है)',
+    te: 'మీ ప్రశ్న రాయండి… (ఉదా: MCB ట్రిప్ అవుతోంది)',
+  },
+  send: { en: 'Send', hi: 'भेजें', te: 'పంపండి' },
+  mic: { en: 'Speak', hi: 'बोलें', te: 'మాట్లాడండి' },
+  listening: { en: 'Listening…', hi: 'सुन रहा हूँ…', te: 'వినుతున్నాను…' },
+  micUnsupported: {
+    en: 'Voice input is not available in this browser. Please type your question.',
+    hi: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया सवाल टाइप करें।',
+    te: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. దయచేసి ప్రశ్న టైప్ చేయండి.',
+  },
+  ttsUnsupported: {
+    en: 'Voice playback is not available in this browser.',
+    hi: 'इस ब्राउज़र में आवाज़ चलाना उपलब्ध नहीं है।',
+    te: 'ఈ బ్రౌజర్‌లో ఆడియో ప్లేబ్యాక్ అందుబాటులో లేదు.',
+  },
+  quickQuestions: {
+    en: ['Sparks from switch', 'Gas smell under sink', 'Battery terminal loose'],
+    hi: ['स्विच से चिंगारी', 'सिंक के नीचे गैस की गंध', 'बैटरी टर्मिनल ढीला'],
+    te: ['స్విచ్ నుంచి స్పార్కులు', 'సింక్ కింద గ్యాస్ వాసన', 'బ్యాటరీ టర్మినల్ లూస్'],
+  },
+  sideHowTitle: { en: 'How Ustaad works', hi: 'उस्ताद कैसे काम करता है', te: 'ఉస్తాద్ ఎలా పనిచేస్తుంది' },
+  sideHow: {
+    en: [
+      'Pick your trade or just start talking.',
+      'Scan a photo or frame with the camera.',
+      'Isolate power, gas or fuel before any repair.',
+      'Follow one short, safe step at a time.',
+    ],
+    hi: [
+      'अपना काम चुनें या सीधे बोलना शुरू करें।',
+      'कैमरा या फ़ोटो से खतरा स्कैन करें।',
+      'किसी भी मरम्मत से पहले बिजली, गैस या ईंधन बंद करें।',
+      'एक-एक छोटा सुरक्षित कदम अपनाएँ।',
+    ],
+    te: [
+      'మీ పని ఎంచుకోండి లేదా నేరుగా మాట్లాడండి.',
+      'క్యామెరా లేదా ఫోటోతో ప్రమాదాన్ని స్కాన్ చేయండి.',
+      'ఏ మరమ్మత్తుకు ముందే విద్యుత్, గ్యాస్ లేదా ఇంధనం ఆపండి.',
+      'ఒక్కో చిన్న సురక్షిత అడుగు పాటించండి.',
+    ],
+  },
+  sideLangTitle: { en: 'Speak your way', hi: 'अपनी भाषा में बोलें', te: 'మీ భాషలో మాట్లాడండి' },
+  sideLangBody: {
+    en: 'Switch between English, Hindi and Telugu at any time. The whole site, your scan results and chat replies change with you.',
+    hi: 'कभी भी अंग्रेज़ी, हिंदी और तेलुगु बदलें। पूरी साइट, स्कैन परिणाम और जवाब आपके साथ बदल जाते हैं।',
+    te: 'ఎప్పుడైనా ఇంగ్లీష్, హిందీ, తెలుగు మార్చుకోండి. పూర్తి సైట్, స్కాన్ ఫలితాలు, సమాధానాలన్నీ మారిపోతాయి.',
+  },
+
+  mailingTitle: { en: 'Join our mailing list', hi: 'हमारी मेलिंग लिस्ट में जुड़ें', te: 'మా మెయిలింగ్ లిస్ట్‌లో చేరండి' },
+  mailingBody: {
+    en: 'Get simple monthly safety tips for the field. No spam, no account needed.',
+    hi: 'काम के लिए आसान मासिक सुरक्षा टिप्स पाएँ। कोई स्पैम नहीं, अकाउंट की ज़रूरत नहीं।',
+    te: 'పనికి ఉపయోగపడే సాధారణ నెలవారీ భద్రతా చిట్కాలు పొందండి. స్ప్యామ్ లేదు, ఖాతా అవసరం లేదు.',
+  },
+  emailPlaceholder: { en: 'Email address', hi: 'ईमेल पता', te: 'ఇమెయిల్ చిరునామా' },
+  mailingConsent: { en: 'You agree to our', hi: 'आप हमारी', te: 'మీరు మా' },
+  privacy: { en: 'Privacy Policy', hi: 'गोपनीयता नीति', te: 'గోప్యతా విధానం' },
+  terms: { en: 'Terms', hi: 'शर्तें', te: 'నిబంధనలు' },
+  and: { en: 'and', hi: 'और', te: 'మరియు' },
+  signUp: { en: 'Sign up', hi: 'साइन अप', te: 'సైన్ అప్' },
+  signUpSuccess: { en: 'Sign up successful', hi: 'साइन अप सफल', te: 'సైన్ అప్ విజయవంతం' },
+  emailInvalid: { en: 'Please type a valid email address.', hi: 'कृपया सही ईमेल पता लिखें।', te: 'దయచేసి సరైన ఇమెయిల్ చిరునామా రాయండి.' },
+  savedLocally: {
+    en: 'Saved in this browser only. No data is sent anywhere.',
+    hi: 'केवल इस ब्राउज़र में सहेजा गया। डेटा कहीं नहीं भेजा गया।',
+    te: 'కేవలం ఈ బ్రౌజర్‌లోనే భద్రపరచబడింది. డేటా ఎక్కడికీ పంపబడలేదు.',
+  },
+
+  footerProduct: { en: 'Product', hi: 'उत्पाद', te: 'ఉత్పత్తి' },
+  footerTrades: { en: 'Trades', hi: 'काम', te: 'పనులు' },
+  footerLanguage: { en: 'Language', hi: 'भाषा', te: 'భాష' },
+  footerSupport: { en: 'Support', hi: 'सहायता', te: 'సహాయం' },
+  footerSafetyRules: { en: 'Safety rules', hi: 'सुरक्षा नियम', te: 'భద్రతా నియమాలు' },
+  footerCredit: {
+    en: 'Built by Boya Yashwanth Kumar • Somba Founding 100',
+    hi: 'Built by Boya Yashwanth Kumar • Somba Founding 100',
+    te: 'Built by Boya Yashwanth Kumar • Somba Founding 100',
+  },
+  footerMadeFor: {
+    en: 'Made for Indian electricians, plumbers & mechanics.',
+    hi: 'भारतीय इलेक्ट्रीशियन, प्लंबर व मैकेनिक के लिए।',
+    te: 'భారతీయ ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌ల కోసం.',
+  },
+  privacyModalTitle: { en: 'Privacy Policy', hi: 'गोपनीयता नीति', te: 'గోప్యతా విధానం' },
+  privacyModalBody: {
+    en: 'Ustaad AI runs in your browser. Photos, camera frames, questions and the mailing-list email stay on your device. Nothing is uploaded to a server. You can clear your browser data at any time.',
+    hi: 'Ustaad AI आपके ब्राउज़र में चलता है। फ़ोटो, कैमरा फ़्रेम, सवाल और ईमेल आपके फ़ोन पर ही रहते हैं। कुछ भी सर्वर पर नहीं जाता।',
+    te: 'Ustaad AI మీ బ్రౌజర్‌లోనే నడుస్తుంది. ఫోటోలు, క్యామెరా ఫ్రేములు, ప్రశ్నలు, ఇమెయిల్ మీ ఫోన్‌లోనే ఉంటాయి. ఏదీ సర్వర్‌కు పంపబడదు.',
+  },
+  termsModalTitle: { en: 'Terms', hi: 'शर्तें', te: 'నిబంధనలు' },
+  termsModalBody: {
+    en: 'Ustaad AI is a safety guide, not a licensed inspector. Always switch off power, close gas valves and follow your local electrical and safety rules. Use your own judgement and protective gear.',
+    hi: 'Ustaad AI एक सुरक्षा मार्गदर्शक है, अधिकृत निरीक्षक नहीं। हमेशा बिजली बंद करें, गैस वाल्व बंद करें और स्थानीय सुरक्षा नियमों का पालन करें।',
+    te: 'Ustaad AI ఒక భద్రతా మార్గదర్శి, అధికారిక తనిఖీదారు కాదు. ఎల్లప్పుడూ విద్యుత్ ఆపండి, గ్యాస్ వాల్వ్ మూయండి, స్థానిక భద్రతా నియమాలు పాటించండి.',
+  },
+  safetyModalTitle: { en: 'Golden safety rules', hi: 'सुरक्षा के सुनहरे नियम', te: 'భద్రతా సువర్ణ నియమాలు' },
+  safetyModalBody: {
+    en: 'Before every job: cut the power at the main switch and test with a tester. For gas work: close the cylinder or mains valve and ventilate the room. For vehicles: switch off the engine and disconnect the negative battery terminal first.',
+    hi: 'हर काम से पहले: मुख्य स्विच से बिजली काटें और टेस्टर से जाँचें। गैस के काम में: सिलेंडर या मुख्य वाल्व बंद करें और कमरा हवादार करें। वाहन में: इंजन बंद करें और पहले नेगेटिव टर्मिनल हटाएँ।',
+    te: 'ప్రతి పనికి ముందు: మెయిన్ స్విచ్ నుంచి విద్యుత్ తొలగించి టెస్టర్‌తో తనిఖీ చేయండి. గ్యాస్ పనికి: సిలిండర్ లేదా మెయిన్ వాల్వ్ మూసివేసి గదిలో గాలి వెళ్లేలా చేయండి. వాహనాల్లో: ఇంజన్ ఆపి ముందుగా నెగటివ్ టర్మినల్ తీసేయండి.',
+  },
+  aboutModalTitle: { en: 'About Ustaad AI', hi: 'उस्ताद AI के बारे में', te: 'ఉస్తాద్ AI గురించి' },
+  aboutModalBody: {
+    en: 'Ustaad AI is a real-time voice and vision safety copilot for Indian electricians, plumbers and mechanics. It supports English, Hindi and Telugu, works without any API key, and keeps every photo and question on your device.',
+    hi: 'Ustaad AI भारतीय इलेक्ट्रीशियन, प्लंबर और मैकेनिक के लिए वॉइस व विज़न सुरक्षा साथी है। अंग्रेज़ी, हिंदी, तेलुगु में चलता है, बिना किसी API key के, और सब डेटा आपके फ़ोन पर रहता है।',
+    te: 'Ustaad AI భారతీయ ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌ల కోసం వాయిస్ అండ్ విజన్ భద్రతా సహాయకుడు. ఇంగ్లీష్, హిందీ, తెలుగులో పనిచేస్తుంది, ఏ API key అవసరం లేదు, అన్ని డేటా మీ ఫోన్‌లోనే ఉంటుంది.',
+  },
+};
+
+export function t(key: string, lang: Language): string {
+  const value = UI[key]?.[lang] ?? UI[key]?.en ?? key;
+  return typeof value === 'string' ? value : value.join(' ');
+}
+
+export function tList(key: string, lang: Language): string[] {
+  const value = UI[key]?.[lang] ?? UI[key]?.en ?? [];
+  return Array.isArray(value) ? value : [value];
+}
+
+export function pick(text: LocalizedText, lang: Language): string {
+  return text[lang] ?? text.en;
+}
