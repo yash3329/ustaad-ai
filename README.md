@@ -84,8 +84,8 @@ npm run lint
 
 ```
 index.html              The page shell
-public/fonts            Nothing-style fonts (NType82, Ndot, LetteraMono)
-public/images           Hero, campaign and 3 demo photos
+src/assets/fonts        Nothing-style fonts (NType82, Ndot, LetteraMono)
+src/assets/images       Hero, campaign and 3 demo photos
 src/App.tsx             Joins all parts together
 src/index.css           Colors, fonts and layout
 src/components/         Header, hero, demos, scanner, chat, footer

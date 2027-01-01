@@ -1,4 +1,7 @@
 import { DemoPreset, LocalizedText } from '../types';
+import switchboardImage from '../assets/images/preset-switchboard.jpg';
+import pipeGasImage from '../assets/images/preset-pipe-gas.jpg';
+import batteryImage from '../assets/images/preset-battery.jpg';
 
 const DISCLAIMER: LocalizedText = {
   en: 'On-device visual clues only. Not a certified electrical, gas or mechanical inspection. Always isolate power, gas or fuel before touching.',
@@ -10,7 +13,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
   {
     id: 'switchboard',
     trade: 'electrician',
-    image: '/images/preset-switchboard.jpg',
+    image: switchboardImage,
     tag: { en: '01 · ELECTRICIAN', hi: '01 · इलेक्ट्रीशियन', te: '01 · ఎలక్ట్రీషియన్' },
     title: {
       en: 'Sparking switchboard',
@@ -140,7 +143,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
   {
     id: 'pipe-gas',
     trade: 'plumber',
-    image: '/images/preset-pipe-gas.jpg',
+    image: pipeGasImage,
     tag: { en: '02 · PLUMBER', hi: '02 · प्लंबर', te: '02 · ప్లంబర్' },
     title: {
       en: 'Leaking pipe & gas valve',
@@ -238,7 +241,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
   {
     id: 'battery',
     trade: 'mechanic',
-    image: '/images/preset-battery.jpg',
+    image: batteryImage,
     tag: { en: '03 · MECHANIC', hi: '03 · मैकेनिक', te: '03 · మెకానిక్' },
     title: {
       en: 'Corroded battery terminal',
