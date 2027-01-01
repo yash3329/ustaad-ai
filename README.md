@@ -31,8 +31,29 @@ Do not have a photo handy? Tap any one of these:
 
 One tap loads the picture, draws the danger boxes and shows the advice in your language.
 
-### 3. Ask by voice or by typing
-Tap the **mic** button and speak. Or type your question.
+### 3. Talk to the live voice agent (the phone that pops up)
+Tap any **mic** or **Open voice agent** button on the site.
+
+A phone opens on your screen — the same phone you see in the big picture, but now it really works:
+
+- Tap the big yellow **mic** and speak. Your words appear as **You said**.
+- Ustaad answers as **Ustaad said**, out loud and on screen.
+- Tap the **camera** inside the phone to show the switch, pipe or battery. Tap **Capture & check**.
+- No mic on your device? Tap the **keyboard** and type. Same answer.
+
+The phone remembers the whole talk, so you can read back what you said and what Ustaad said.
+
+### 4. Every answer is a 4-part field workflow
+Ustaad never gives a vague robot reply. Every answer follows the way a senior workman thinks:
+
+| Step | Question it answers |
+| --- | --- |
+| 01 | **What is it?** — the name of the fault and how dangerous it is |
+| 02 | **Where is it?** — the exact points to look at on the job |
+| 03 | **How does it happen?** — the real cause, so it does not come back |
+| 04 | **How we do it** — the safe steps, in order |
+
+In the phone and in the side panel you can **tick each step** as you finish it, and watch the progress bar fill up.
 
 Try asking:
 - "Sparks from switch"
@@ -40,12 +61,15 @@ Try asking:
 - "Battery terminal loose"
 - "MCB keeps tripping"
 
-Ustaad answers in short, safe steps. Tap **Read aloud** to hear the answer.
+Tap **Read aloud** if you want to hear the answer.
 
-### 4. Switch language any time
-Use the buttons in the top bar: **EN · हिंदी · తెలుగు**.
+### 5. Ask by typing in the chat box
+There is also a chat box on the page. Same answers, same language, same steps.
 
-Everything changes at once — menus, buttons, scan results and chat answers. Even old chat replies change with you.
+### 6. Switch language any time
+Use the buttons in the top bar or inside the phone: **EN · हिंदी · తెలుగు**.
+
+Everything changes at once — menus, buttons, the voice agent, workflow steps, scan results and chat answers. Even old replies change with you.
 
 ---
 
@@ -90,12 +114,25 @@ src/App.tsx             Joins all parts together
 src/index.css           Colors, fonts and layout
 src/components/         Header, hero, demos, scanner, chat, footer
 src/data/i18n.ts        English, Hindi and Telugu words
+src/components/VoiceAgent.tsx  The pop-up phone: mic, camera, live talk
 src/data/presets.ts     The 3 one-tap demo cases
+src/data/workflows.ts   What / Where / How / Fix answers
 src/utils/scanner.ts    On-device photo check
 src/utils/assistant.ts  On-device question answers
 src/utils/speech.ts     Browser mic and speaker helpers
 server.ts               Simple web server
 ```
+
+---
+
+## How does the voice agent work?
+
+1. You press the mic. The browser listens (Chrome, Edge and Safari can do this; no key needed).
+2. Your sentence is matched on the device against the Ustaad field rules — sparks, MCB trip, earthing, gas, water, battery, brakes, tester, emergency.
+3. The answer is built as the 4-part workflow, then read out with the browser speaker.
+4. If you use the camera instead, the photo is checked on the device and the same 4-part workflow is filled in from the marked area.
+
+Nothing is sent to a server, so it keeps working on a weak network — and it never needs an API key.
 
 ---
 
@@ -120,7 +157,7 @@ It runs **inside your browser**.
 | Hindi | हिंदी | hi-IN |
 | Telugu | తెలుగు | te-IN |
 
-Voice input and voice output use your browser's built-in speech tools. If your browser does not support them, typing still works perfectly.
+Voice input and voice output use your browser's built-in speech tools. If your browser does not support them, or the mic is blocked, the phone says so and you can type instead — the answer is exactly the same.
 
 ---
 

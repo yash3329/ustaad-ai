@@ -11,7 +11,8 @@ import { TradeGrid } from './components/TradeGrid';
 import { Campaign } from './components/Campaign';
 import { DemoGrid } from './components/DemoGrid';
 import { ScannerSection, ScannerHandle } from './components/ScannerSection';
-import { AssistantSection, AssistantHandle } from './components/AssistantSection';
+import { AssistantSection } from './components/AssistantSection';
+import { VoiceAgent } from './components/VoiceAgent';
 import { MailingList } from './components/MailingList';
 import { Footer } from './components/Footer';
 
@@ -44,9 +45,9 @@ export default function App() {
   });
   const [speaking, setSpeaking] = useState(false);
   const [modal, setModal] = useState<ModalKey | null>(null);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   const scannerRef = useRef<ScannerHandle | null>(null);
-  const assistantRef = useRef<AssistantHandle | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -80,7 +81,8 @@ export default function App() {
 
   const runPreset = (id: string) => scannerRef.current?.runPreset(id);
   const openCamera = () => scannerRef.current?.startCamera();
-  const openAssistant = () => assistantRef.current?.focusInput();
+  // Every "voice" button on the site opens the real voice agent panel.
+  const openAssistant = () => setVoiceOpen(true);
 
   return (
     <div className="site">
@@ -111,12 +113,12 @@ export default function App() {
           speaking={speaking}
         />
         <AssistantSection
-          ref={assistantRef}
           language={language}
           trade={trade}
           onTradeChange={setTrade}
           onReadAloud={readAloud}
           speaking={speaking}
+          onOpenVoice={openAssistant}
         />
         <MailingList language={language} onOpenModal={setModal} />
       </main>
@@ -129,6 +131,15 @@ export default function App() {
         onOpenDemos={() => document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' })}
         onOpenAssistant={openAssistant}
         onOpenModal={setModal}
+      />
+
+      <VoiceAgent
+        open={voiceOpen}
+        language={language}
+        trade={trade}
+        onLanguage={setLanguage}
+        onTradeChange={setTrade}
+        onClose={() => setVoiceOpen(false)}
       />
 
       {modal && (
