@@ -204,9 +204,9 @@ ustaad-ai-platform/
 
 * **Developer:** Star Rock
 
-* **GitHub:** [@starrock7205-pixel](https://github.com/starrock7205-pixel)
+* **GitHub:** https://yash3329.github.io/ustaad-ai/
 
-* **Email:** [starrock7205@gmail.com](mailto:starrock7205@gmail.com)
+* **Email:** byashwanthkumar3329@gmail.com
 
 ## 📄 License & Attribution
 
