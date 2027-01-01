@@ -39,6 +39,8 @@ import {
   AI_PRESETS,
   AiConfig,
   askOnlineAi,
+  hasSiteAi,
+  initSiteAi,
   isAiReady,
   loadAiConfig,
   saveAiConfig,
@@ -131,6 +133,7 @@ export const VoiceAgent: React.FC<Props> = ({
   const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadAiConfig());
   const [aiDraft, setAiDraft] = useState<AiConfig>(() => loadAiConfig());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sharedKey, setSharedKey] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -162,6 +165,10 @@ export const VoiceAgent: React.FC<Props> = ({
 
   // Load the device voice list before the first tap, so the first
   // Telugu sentence already uses the best voice available.
+  useEffect(() => {
+    void initSiteAi().then(() => setSharedKey(hasSiteAi()));
+  }, []);
+
   useEffect(() => {
     primeVoices();
     // Voice lists arrive late on Chrome/Android; refresh the report when they do.
@@ -633,7 +640,9 @@ export const VoiceAgent: React.FC<Props> = ({
                       {!aiReady
                         ? t('vaAiOff', language)
                         : aiConfig.provider === 'free'
-                          ? t('vaAiFreeBadge', language)
+                          ? sharedKey
+                            ? t('vaAiSharedBadge', language)
+                            : t('vaAiFreeBadge', language)
                           : t('vaAiOn', language)}
                     </span>
                   </span>
@@ -716,6 +725,7 @@ export const VoiceAgent: React.FC<Props> = ({
                   </div>
 
                   <p className="va-settings-help">{t('vaAiHelp', language)}</p>
+                  {sharedKey && <p className="va-settings-note">{t('vaAiSharedNote', language)}</p>}
 
                   <div className="va-presets">
                     {(['free', 'key'] as const).map((mode) => (

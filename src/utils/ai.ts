@@ -99,6 +99,116 @@ export function isAiReady(config: AiConfig): boolean {
 }
 
 /* ------------------------------------------------------------------ */
+/* One key for everybody (site-wide)                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A single key can be shipped with the site so every visitor gets online AI
+ * answers without pasting anything. Two ways to provide it:
+ *
+ *   1. Build time  — VITE_USTAAD_AI_KEY / VITE_USTAAD_AI_BASE / VITE_USTAAD_AI_MODEL
+ *      (put the key in a GitHub Actions secret, never in the source).
+ *   2. Run time    — public/ustaad-config.json:
+ *      { "apiKey": "...", "baseUrl": "https://api.openai.com/v1",
+ *        "model": "gpt-4o-mini", "limitPerHour": 60 }
+ *
+ * Honest warning, also in the README: anything in a static site can be read by
+ * anyone who opens devtools, so a shared key must be a scoped/spend-capped key,
+ * and for serious use put a small proxy in front and leave apiKey empty.
+ */
+
+export interface SiteAi {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  /** Per-browser questions per hour on the shared key (a soft abuse brake). */
+  limitPerHour: number;
+}
+
+const SITE_DEFAULTS: SiteAi = {
+  apiKey: '',
+  baseUrl: 'https://api.openai.com/v1',
+  model: 'gpt-4o-mini',
+  limitPerHour: 60,
+};
+
+let siteAi: SiteAi = { ...SITE_DEFAULTS };
+let siteAiStarted = false;
+
+const trimmed = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+
+function envSiteAi(): Partial<SiteAi> {
+  try {
+    const env = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {});
+    return {
+      apiKey: trimmed(env.VITE_USTAAD_AI_KEY),
+      baseUrl: trimmed(env.VITE_USTAAD_AI_BASE) || undefined,
+      model: trimmed(env.VITE_USTAAD_AI_MODEL) || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+/** Read the optional runtime file once. Safe to call from several places. */
+export async function initSiteAi(): Promise<SiteAi> {
+  if (siteAiStarted) return siteAi;
+  siteAiStarted = true;
+  siteAi = { ...SITE_DEFAULTS, ...envSiteAi() };
+  try {
+    const url = new URL('ustaad-config.json', document.baseURI).toString();
+    const response = await fetch(url, { cache: 'no-store' });
+    if (response.ok) {
+      const data = (await response.json()) as Partial<SiteAi>;
+      siteAi = {
+        apiKey: trimmed(data.apiKey) || siteAi.apiKey,
+        baseUrl: trimmed(data.baseUrl) || siteAi.baseUrl,
+        model: trimmed(data.model) || siteAi.model,
+        limitPerHour:
+          typeof data.limitPerHour === 'number' && data.limitPerHour > 0
+            ? data.limitPerHour
+            : siteAi.limitPerHour,
+      };
+    }
+  } catch {
+    /* the file is optional */
+  }
+  return siteAi;
+}
+
+export function hasSiteAi(): boolean {
+  return siteAi.apiKey.length > 8 && /^https?:\/\//.test(siteAi.baseUrl);
+}
+
+const QUOTA_KEY = 'ustaad_ai_quota_v1';
+
+/** A simple per-browser brake so one visitor cannot burn a shared key. */
+function quotaAllows(): boolean {
+  try {
+    const now = Date.now();
+    const raw = localStorage.getItem(QUOTA_KEY);
+    const data = raw ? (JSON.parse(raw) as { start: number; count: number }) : { start: now, count: 0 };
+    const state = {
+      start: typeof data.start === 'number' ? data.start : now,
+      count: typeof data.count === 'number' ? data.count : 0,
+    };
+    if (now - state.start > 3600_000) {
+      state.start = now;
+      state.count = 0;
+    }
+    if (state.count >= siteAi.limitPerHour) {
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(state));
+      return false;
+    }
+    state.count += 1;
+    localStorage.setItem(QUOTA_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Parsing and validation                                              */
 /* ------------------------------------------------------------------ */
 
@@ -263,14 +373,11 @@ export interface AskAiOptions {
   signal?: AbortSignal;
 }
 
-/**
- * Pull the JSON object out of a reply, even when a free relay wraps it in prose
- * or markdown fences.
- */
+/** Pull the JSON object out of a reply, even when a relay wraps it in prose. */
 function extractJson(content: string): string {
-  const trimmed = content.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = (fenced ? fenced[1] : trimmed).trim();
+  const trimmedText = content.trim();
+  const fenced = trimmedText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = (fenced ? fenced[1] : trimmedText).trim();
   if (body.startsWith('{') && body.endsWith('}')) return body;
   const start = body.indexOf('{');
   const end = body.lastIndexOf('}');
@@ -291,9 +398,8 @@ export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
   ];
 
   const controller = new AbortController();
-  // Whole budget for one answer, including the free relays. A slow relay must
-  // never keep a worker waiting on site.
-  const timeout = window.setTimeout(() => controller.abort(), 14000);
+  // One budget for everything, including the fallbacks: nobody waits on site.
+  const timeout = window.setTimeout(() => controller.abort(), 16000);
   if (options.signal) {
     options.signal.addEventListener('abort', () => controller.abort(), { once: true });
   }
@@ -312,7 +418,12 @@ export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
     return content;
   };
 
-  const post = (url: string, model: string, headers: Record<string, string>, jsonMode: boolean) => {
+  const chatPost = (
+    url: string,
+    model: string,
+    headers: Record<string, string>,
+    jsonMode: boolean
+  ) => {
     const body: Record<string, unknown> = {
       model,
       messages,
@@ -328,20 +439,38 @@ export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
     });
   };
 
+  /** OpenAI-compatible call with a bearer key (the visitor's or the site's). */
+  const askWithKey = async (baseUrl: string, model: string, key: string): Promise<AiAnswer> => {
+    const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+    const headers = { Authorization: `Bearer ${key.trim()}` };
+    let response = await chatPost(url, model, headers, true);
+    // Some OpenAI-compatible providers reject response_format; retry once without.
+    if (response.status === 400) response = await chatPost(url, model, headers, false);
+    return parseAiPayload(extractJson(await contentOf(response)), question);
+  };
+
   try {
-    if (config.provider === 'key') {
-      const url = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-      const headers = { Authorization: `Bearer ${config.apiKey.trim()}` };
-      let response = await post(url, config.model, headers, true);
-      // Some OpenAI-compatible providers reject response_format; retry once without it.
-      if (response.status === 400) response = await post(url, config.model, headers, false);
-      return parseAiPayload(extractJson(await contentOf(response)), question);
+    let lastError: unknown = null;
+
+    // 1. The visitor's own key wins, if they added one.
+    if (config.provider === 'key' && config.apiKey.trim().length > 8) {
+      try {
+        return await askWithKey(config.baseUrl, config.model, config.apiKey);
+      } catch (error) {
+        lastError = error;
+      }
     }
 
-    // Keyless mode. The plain GET relay is tried first: no account, no key, pure
-    // JSON back, and it works straight from a browser. POST relays follow in
-    // case a network blocks long URLs.
-    let lastError: unknown = null;
+    // 2. The one shared site key, if the site was built with it (rate-limited).
+    if (hasSiteAi() && quotaAllows()) {
+      try {
+        return await askWithKey(siteAi.baseUrl, siteAi.model, siteAi.apiKey);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    // 3. Keyless public relay: no account, no key, pure JSON back.
     const compact = `${FREE_PROMPT}\n\nTrade: ${trade}.\nQuestion: ${question}\nReturn only the JSON object.`;
     try {
       const response = await fetch(
@@ -359,11 +488,12 @@ export async function askOnlineAi(options: AskAiOptions): Promise<AiAnswer> {
       lastError = error;
     }
 
+    // 4. Keyless POST relays, in case long URLs are blocked on this network.
     for (const endpoint of FREE_ENDPOINTS) {
       try {
-        let response = await post(endpoint.url, endpoint.model, {}, endpoint.jsonMode);
+        let response = await chatPost(endpoint.url, endpoint.model, {}, endpoint.jsonMode);
         if (response.status === 400 || response.status === 404) {
-          response = await post(endpoint.url, endpoint.model, {}, false);
+          response = await chatPost(endpoint.url, endpoint.model, {}, false);
         }
         return parseAiPayload(extractJson(await contentOf(response)), question);
       } catch (error) {
