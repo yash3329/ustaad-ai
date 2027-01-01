@@ -25,7 +25,7 @@ interface Props {
   language: Language;
   trade: Trade;
   onTradeChange: (trade: Trade) => void;
-  onReadAloud: (text: string) => void;
+  onReadAloud: (text: string, englishText?: string) => void;
   speaking: boolean;
 }
 
@@ -356,7 +356,9 @@ export const ScannerSection = forwardRef<ScannerHandle, Props>(
                       <button
                         type="button"
                         className="btn-outline btn-sm"
-                        onClick={() => onReadAloud(pick(result.voiceSummary, language))}
+                        onClick={() =>
+                          onReadAloud(pick(result.voiceSummary, language), pick(result.voiceSummary, 'en'))
+                        }
                       >
                         {speaking ? <VolumeX size={14} strokeWidth={1.5} /> : <Volume2 size={14} strokeWidth={1.5} />}
                         {speaking ? t('stopReading', language) : t('readAloud', language)}

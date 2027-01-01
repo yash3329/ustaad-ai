@@ -45,7 +45,7 @@ export function canListen(): boolean {
   return getRecognitionCtor() !== null;
 }
 
-export type ListenError = 'unsupported' | 'denied' | 'no-speech' | 'network' | 'unknown';
+export type ListenError = 'unsupported' | 'denied' | 'no-speech' | 'network' | 'language' | 'unknown';
 
 export interface LiveListenHandlers {
   /** Fires while the person is still speaking (grey preview text). */
@@ -66,6 +66,8 @@ function normaliseError(code?: string): ListenError {
       return 'no-speech';
     case 'network':
       return 'network';
+    case 'language-not-supported':
+      return 'language';
     case 'audio-capture':
       return 'denied';
     default:
@@ -244,9 +246,53 @@ function scoreVoice(voice: SpeechSynthesisVoice, language: Language): number {
   return score;
 }
 
+const VOICE_PREF_KEY = 'ustaad_voice_pref_v1';
+
+/** A voice the worker picked by hand in the settings sheet, if any. */
+export function loadVoicePref(language: Language): string | null {
+  try {
+    const raw = localStorage.getItem(VOICE_PREF_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, string>;
+    return typeof map?.[language] === 'string' ? map[language] : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveVoicePref(language: Language, name: string | null): void {
+  try {
+    const raw = localStorage.getItem(VOICE_PREF_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    if (name) map[language] = name;
+    else delete map[language];
+    localStorage.setItem(VOICE_PREF_KEY, JSON.stringify(map));
+  } catch {
+    /* storage can be off; the session simply keeps the automatic choice */
+  }
+}
+
+/** Every voice that can speak this language, best first — used by the picker. */
+export function listVoices(language: Language): { name: string; lang: string; natural: boolean }[] {
+  return readVoices()
+    .map((voice) => ({ voice, score: scoreVoice(voice, language) }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ voice }) => ({
+      name: voice.name,
+      lang: voice.lang,
+      natural: QUALITY_HINTS.test(voice.name),
+    }));
+}
+
 export function bestVoice(language: Language): SpeechSynthesisVoice | null {
   const voices = readVoices();
   if (!voices.length) return null;
+  const pref = loadVoicePref(language);
+  if (pref) {
+    const chosen = voices.find((voice) => voice.name === pref);
+    if (chosen && scoreVoice(chosen, language) > 0) return chosen;
+  }
   let best: SpeechSynthesisVoice | null = null;
   let bestScore = -Infinity;
   for (const voice of voices) {
@@ -265,6 +311,7 @@ export interface VoiceReport {
   voiceName: string | null;
   natural: boolean;
   totalVoices: number;
+  pref: string | null;
 }
 
 /** Used by the panel to tell the worker which voice is actually speaking. */
@@ -277,6 +324,7 @@ export function voiceReport(language: Language): VoiceReport {
     voiceName: voice?.name ?? null,
     natural: voice ? QUALITY_HINTS.test(voice.name) : false,
     totalVoices: voices.length,
+    pref: loadVoicePref(language),
   };
 }
 
@@ -322,38 +370,106 @@ export function chunkForSpeech(text: string, max = 150): string[] {
   return chunks;
 }
 
+export interface SpeakOptions {
+  /** Same sentence in English, read when this phone cannot speak the language. */
+  fallbackText?: string;
+  /** Fired when the phone has no voice for this language. */
+  onNoVoice?: (language: Language) => void;
+}
+
+/** The only place utterances are created, so every path speaks the same way. */
+function enqueue(
+  language: Language,
+  text: string,
+  voice: SpeechSynthesisVoice | null,
+  onFirstStart: () => void
+): void {
+  const synth = window.speechSynthesis;
+  const rate = language === 'te' ? 0.82 : language === 'hi' ? 0.86 : 0.94;
+  const pitch = language === 'te' ? 1.02 : 1;
+  chunkForSpeech(text).forEach((chunk, index) => {
+    const utterance = new SpeechSynthesisUtterance(chunk);
+    utterance.lang = SPEECH_LANG[language];
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+    utterance.volume = 1;
+    if (voice) utterance.voice = voice;
+    if (index === 0) utterance.onstart = onFirstStart;
+    try {
+      synth.speak(utterance);
+    } catch {
+      /* the start-guard in speak() takes over */
+    }
+  });
+}
+
+let speakToken = 0;
+
 /**
  * Speak text clearly: best voice for the language, calm rate, short chunks.
- * Telugu and Hindi get a slower, higher-pitched delivery because that is
- * what speakers of those languages find clearest on phone speakers.
+ *
+ * The phone is not treated as a fixed thing. If it has no Telugu voice at all
+ * (very common on Android without the language pack), Ustaad does NOT go quiet
+ * and does NOT read Telugu through an English voice — it says the same line in
+ * English and tells the panel, so the worker always hears an answer.
  */
-export function speak(text: string, lang: Language): boolean {
+export function speak(text: string, language: Language, options: SpeakOptions = {}): boolean {
   if (!canSpeak()) return false;
-  const chunks = chunkForSpeech(text);
-  if (!chunks.length) return false;
-  const voices = readVoices();
-  const voice = bestVoice(lang);
-  // Never read Telugu/Hindi with an English voice: it comes out garbled.
-  // If the phone has voices but none for this language, stay silent and let
-  // the UI explain how to install one.
-  if (!voice && voices.length > 0) return false;
+  if (!chunkForSpeech(text).length) return false;
+  const synth = window.speechSynthesis;
+  const token = (speakToken += 1);
   try {
-    window.speechSynthesis.cancel();
-    const rate = lang === 'te' ? 0.82 : lang === 'hi' ? 0.86 : 0.94;
-    const pitch = lang === 'te' ? 1.02 : 1;
-    for (const chunk of chunks) {
-      const utterance = new SpeechSynthesisUtterance(chunk);
-      utterance.lang = SPEECH_LANG[lang];
-      utterance.rate = rate;
-      utterance.pitch = pitch;
-      utterance.volume = 1;
-      if (voice) utterance.voice = voice;
-      window.speechSynthesis.speak(utterance);
-    }
-    return true;
+    synth.cancel();
   } catch {
-    return false;
+    /* ignore */
   }
+
+  const englishFallback = () => {
+    if (token !== speakToken) return;
+    const fallback = (options.fallbackText ?? '').trim();
+    if (!fallback || language === 'en') return;
+    try {
+      synth.cancel();
+    } catch {
+      /* ignore */
+    }
+    enqueue('en', fallback, bestVoice('en'), () => undefined);
+  };
+
+  const speakNow = () => {
+    if (token !== speakToken) return;
+    const voices = readVoices();
+    const voice = bestVoice(language);
+
+    if (voices.length && !voice) {
+      // Voices exist, but none for this language. Reading Telugu with an English
+      // voice is exactly the garbled noise people complain about — speak English.
+      options.onNoVoice?.(language);
+      englishFallback();
+      return;
+    }
+
+    let started = false;
+    const guard = window.setTimeout(() => {
+      if (started || token !== speakToken) return;
+      // The engine accepted the job but never made a sound (broken TTS service).
+      options.onNoVoice?.(language);
+      englishFallback();
+    }, 2600);
+
+    enqueue(language, text, voice, () => {
+      started = true;
+      window.clearTimeout(guard);
+    });
+  };
+
+  if (!readVoices().length) {
+    // Chrome fills the voice list asynchronously; wait one beat, then speak.
+    window.setTimeout(speakNow, 700);
+  } else {
+    speakNow();
+  }
+  return true;
 }
 
 export function stopSpeaking(): void {

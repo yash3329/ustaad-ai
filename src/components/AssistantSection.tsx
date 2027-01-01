@@ -14,7 +14,7 @@ interface Props {
   language: Language;
   trade: Trade;
   onTradeChange: (trade: Trade) => void;
-  onReadAloud: (text: string) => void;
+  onReadAloud: (text: string, englishText?: string) => void;
   speaking: boolean;
   onOpenVoice: () => void;
 }
@@ -57,7 +57,7 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
       };
       setMessages((prev) => [...prev, userMsg, botMsg]);
       setInput('');
-      if (viaVoice && canSpeak()) onReadAloud(pick(reply.text, language));
+      if (viaVoice && canSpeak()) onReadAloud(pick(reply.text, language), pick(reply.text, 'en'));
     };
 
     const toggleMic = () => {
@@ -81,7 +81,7 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
         () => {
           setListening(false);
           stopListenRef.current = null;
-          if (canSpeak()) onReadAloud(t('micUnsupported', language));
+          if (canSpeak()) onReadAloud(t('micUnsupported', language), t('micUnsupported', 'en'));
         }
       );
       if (stop) {
@@ -154,7 +154,12 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
                           <button
                             type="button"
                             className="btn-outline btn-sm"
-                            onClick={() => onReadAloud(msg.localized ? pick(msg.localized, language) : '')}
+                            onClick={() =>
+                              onReadAloud(
+                                msg.localized ? pick(msg.localized, language) : '',
+                                msg.localized ? pick(msg.localized, 'en') : undefined
+                              )
+                            }
                           >
                             {speaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
                             {t('readAloud', language)}
