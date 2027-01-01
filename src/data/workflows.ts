@@ -465,7 +465,7 @@ const RESCUE_GATE: SafetyGate = {
   },
 };
 
-const GENERIC_GATE: SafetyGate = {
+export const GENERIC_GATE: SafetyGate = {
   title: {
     en: 'STOP · ISOLATE BEFORE YOU TOUCH',
     hi: 'रुकें · छूने से पहले ऊर्जा बंद करें',

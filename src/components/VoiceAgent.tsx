@@ -14,13 +14,33 @@ import {
   VolumeX,
   Wrench,
   X,
+  Settings as SettingsIcon,
+  Sparkles,
 } from 'lucide-react';
 import { pick, t, TRADE_LABEL } from '../data/i18n';
 import { DEMO_PRESETS } from '../data/presets';
 import { buildQuestionWorkflow, buildScanWorkflow, scanHeadline } from '../data/workflows';
 import { analyzeFrame } from '../utils/scanner';
 import { bloomFrom } from '../utils/motion';
-import { canListen, canSpeak, speak, startLiveListening, stopSpeaking, ListenError } from '../utils/speech';
+import {
+  canListen,
+  canSpeak,
+  primeVoices,
+  speak,
+  startLiveListening,
+  stopSpeaking,
+  voiceReport,
+  ListenError,
+} from '../utils/speech';
+import {
+  AI_DEFAULT,
+  AI_PRESETS,
+  AiConfig,
+  askOnlineAi,
+  isAiReady,
+  loadAiConfig,
+  saveAiConfig,
+} from '../utils/ai';
 import { AgentTurn, FieldWorkflow, Language, LocalizedText, ScanResult, Trade, WorkflowStageId } from '../types';
 
 interface Props {
@@ -61,6 +81,14 @@ const QUICK_LABELS: Record<string, LocalizedText> = {
   },
 };
 
+const VOICE_SAMPLE: Record<Language, string> = {
+  en: 'Namaste anna. I am Ustaad. This is how clear I sound on your phone.',
+  hi: 'नमस्ते भैया। मैं उस्ताद हूँ। आपके फ़ोन पर मेरी आवाज़ ऐसी सुनाई देती है।',
+  te: 'నమస్కారం అన్నా. నేను ఉస్తాద్. మీ ఫోన్‌లో నా మాట ఇలా వినిపిస్తుంది.',
+};
+
+const voiceSample = (language: Language): string => VOICE_SAMPLE[language];
+
 const NOTICE_KEY: Record<ListenError, string> = {
   unsupported: 'vaNoVoice',
   denied: 'vaMicDenied',
@@ -96,6 +124,10 @@ export const VoiceAgent: React.FC<Props> = ({
   const [doneSteps, setDoneSteps] = useState<Record<string, boolean>>({});
   // Isolation gate: repair steps stay locked until the worker confirms it.
   const [gateOpen, setGateOpen] = useState<Record<string, boolean>>({});
+  // Optional online AI (bring-your-own key). Off by default: zero keys needed.
+  const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadAiConfig());
+  const [aiDraft, setAiDraft] = useState<AiConfig>(() => loadAiConfig());
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -109,6 +141,7 @@ export const VoiceAgent: React.FC<Props> = ({
   const speakWatchdogRef = useRef<number | null>(null);
   const listenWatchdogRef = useRef<number | null>(null);
   const mutedRef = useRef(false);
+  const requestSeqRef = useRef(0);
 
   const voiceSupported = useMemo(() => canListen(), []);
   const speechSupported = useMemo(() => canSpeak(), []);
@@ -123,6 +156,15 @@ export const VoiceAgent: React.FC<Props> = ({
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
+
+  // Load the device voice list before the first tap, so the first
+  // Telugu sentence already uses the best voice available.
+  useEffect(() => {
+    primeVoices();
+  }, []);
+
+  const aiReady = isAiReady(aiConfig);
+  const voice = useMemo(() => voiceReport(language), [language, settingsOpen]);
 
   const clearTimers = useCallback(() => {
     if (timerRef.current) {
@@ -174,10 +216,12 @@ export const VoiceAgent: React.FC<Props> = ({
     stopListening();
     stopCamera();
     stopSpeaking();
+    requestSeqRef.current += 1;
     setStatus('idle');
     setInterim('');
     setTyping(false);
     setScanning(false);
+    setSettingsOpen(false);
     return undefined;
   }, [open, stopCamera, stopListening]);
 
@@ -230,7 +274,12 @@ export const VoiceAgent: React.FC<Props> = ({
       stopListening();
       stopSpeaking();
       const ok = speak(text, language);
-      if (!ok) return;
+      if (!ok) {
+        const report = voiceReport(language);
+        if (report.totalVoices > 0 && !report.available) setNotice(t('vaVoiceNone', language));
+        setStatus('idle');
+        return;
+      }
       setStatus('speaking');
       if (speakPollRef.current) window.clearInterval(speakPollRef.current);
       speakPollRef.current = window.setInterval(() => {
@@ -255,7 +304,7 @@ export const VoiceAgent: React.FC<Props> = ({
   );
 
   const ask = useCallback(
-    (raw: string, fromVoice: boolean) => {
+    async (raw: string, fromVoice: boolean) => {
       const question = raw.trim();
       if (!question) return;
       const userTurn: AgentTurn = {
@@ -268,23 +317,51 @@ export const VoiceAgent: React.FC<Props> = ({
       setTyping(false);
       setNotice(null);
       setStatus('thinking');
-
       clearTimers();
-      timerRef.current = window.setTimeout(() => {
-        const { reply, workflow } = buildQuestionWorkflow(question, trade);
-        const botTurn: AgentTurn = {
-          id: nextTurnId(),
-          role: 'ustaad',
-          text: reply.text,
-          workflow,
-        };
+      const seq = (requestSeqRef.current += 1);
+
+      const finish = (botTurn: AgentTurn) => {
+        if (seq !== requestSeqRef.current) return;
         setTurns((prev) => [...prev, botTurn]);
         setStatus('idle');
-        if (workflow.urgent) bloomFrom(screenRef.current, 'red');
-        if (fromVoice || !mutedRef.current) speakText(pick(workflow.spoken, language));
-      }, 420);
+        if (botTurn.workflow?.urgent) bloomFrom(screenRef.current, 'red');
+        if (botTurn.workflow && (fromVoice || !mutedRef.current)) {
+          speakText(pick(botTurn.workflow.spoken, language));
+        }
+      };
+
+      const config = loadAiConfig();
+      setAiConfig(config);
+
+      if (isAiReady(config)) {
+        try {
+          const history = turns.slice(-6).map((turn) => ({
+            role: (turn.role === 'you' ? 'user' : 'assistant') as 'user' | 'assistant',
+            content: pick(turn.text, 'en'),
+          }));
+          const result = await askOnlineAi({ question, trade, language, history, config });
+          finish({
+            id: nextTurnId(),
+            role: 'ustaad',
+            text: result.answer,
+            workflow: result.workflow,
+          });
+          return;
+        } catch {
+          if (seq !== requestSeqRef.current) return;
+          setNotice(t('vaAiFailed', language));
+        }
+      }
+
+      timerRef.current = window.setTimeout(() => {
+        const { reply, workflow } = buildQuestionWorkflow(question, trade);
+        // The on-device rules cover field faults. For anything else, point the
+        // worker at the optional online mode instead of pretending to know.
+        if (workflow.key === 'fallback' && !isAiReady(config)) setNotice(t('vaAiHint', language));
+        finish({ id: nextTurnId(), role: 'ustaad', text: reply.text, workflow });
+      }, 380);
     },
-    [clearTimers, language, speakText, trade]
+    [clearTimers, language, speakText, trade, turns]
   );
 
   const toggleMic = useCallback(
@@ -447,6 +524,7 @@ export const VoiceAgent: React.FC<Props> = ({
     stopSpeaking();
     setTurns([]);
     resetGates();
+    requestSeqRef.current += 1;
     setNotice(null);
     setInput('');
     setStatus('idle');
@@ -513,6 +591,26 @@ export const VoiceAgent: React.FC<Props> = ({
                   <span className={`va-live${status === 'listening' ? ' on' : ''}`}>
                     <i /> {t('vaLive', language)}
                   </span>
+                  <span
+                    className={`va-ai${aiReady ? ' on' : ''}`}
+                    title={aiReady ? t('vaAiOn', language) : t('vaAiOff', language)}
+                  >
+                    <Sparkles size={11} strokeWidth={2} />
+                    <span className="va-ai-label">{aiReady ? t('vaAiOn', language) : t('vaAiOff', language)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="va-icon-btn"
+                    onClick={() => {
+                      setAiDraft(loadAiConfig());
+                      setSettingsOpen((value) => !value);
+                    }}
+                    aria-pressed={settingsOpen}
+                    aria-label={t('vaSettings', language)}
+                    title={t('vaSettings', language)}
+                  >
+                    <SettingsIcon size={15} strokeWidth={1.7} />
+                  </button>
                   <button
                     type="button"
                     className="va-icon-btn"
@@ -563,6 +661,121 @@ export const VoiceAgent: React.FC<Props> = ({
                 </div>
               </div>
 
+              {settingsOpen ? (
+                <div className="va-settings" aria-label={t('vaSettings', language)}>
+                  <div className="va-settings-head">
+                    <span className="va-settings-title">{t('vaSettings', language)}</span>
+                    <button
+                      type="button"
+                      className="va-icon-btn"
+                      onClick={() => setSettingsOpen(false)}
+                      aria-label={t('vaBack', language)}
+                      title={t('vaBack', language)}
+                    >
+                      <X size={15} strokeWidth={1.8} />
+                    </button>
+                  </div>
+
+                  <p className="va-settings-help">{t('vaAiHelp', language)}</p>
+
+                  <div className="va-presets">
+                    {AI_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        className="va-lang"
+                        aria-pressed={aiDraft.baseUrl === preset.baseUrl}
+                        onClick={() => setAiDraft((draft) => ({ ...draft, baseUrl: preset.baseUrl, model: preset.model }))}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <label className="va-field">
+                    <span>{t('vaAiKey', language)}</span>
+                    <input
+                      type="password"
+                      className="va-input"
+                      value={aiDraft.apiKey}
+                      onChange={(event) => setAiDraft((draft) => ({ ...draft, apiKey: event.target.value }))}
+                      placeholder="sk-..."
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </label>
+
+                  <label className="va-field">
+                    <span>{t('vaAiModel', language)}</span>
+                    <input
+                      type="text"
+                      className="va-input"
+                      value={aiDraft.model}
+                      onChange={(event) => setAiDraft((draft) => ({ ...draft, model: event.target.value }))}
+                      spellCheck={false}
+                    />
+                  </label>
+
+                  <label className="va-field">
+                    <span>{t('vaAiBase', language)}</span>
+                    <input
+                      type="url"
+                      className="va-input"
+                      value={aiDraft.baseUrl}
+                      onChange={(event) => setAiDraft((draft) => ({ ...draft, baseUrl: event.target.value }))}
+                      spellCheck={false}
+                    />
+                  </label>
+
+                  <label className="va-toggle">
+                    <input
+                      type="checkbox"
+                      checked={aiDraft.enabled}
+                      onChange={(event) => setAiDraft((draft) => ({ ...draft, enabled: event.target.checked }))}
+                    />
+                    <span>{t('vaAiEnable', language)}</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    className="va-gate-btn"
+                    onClick={() => {
+                      saveAiConfig(aiDraft);
+                      setAiConfig(aiDraft);
+                      setNotice(aiDraft.enabled ? t('vaAiSaved', language) : null);
+                    }}
+                  >
+                    <Check size={13} strokeWidth={3} /> {t('vaAiSave', language)}
+                  </button>
+                  <p className="va-settings-note">{t('vaAiPrivacy', language)}</p>
+
+                  <div className="va-voice-info">
+                    <span className="va-kit-label">
+                      <Volume2 size={12} strokeWidth={2} /> {t('vaVoice', language)}
+                    </span>
+                    <p className="va-settings-note">
+                      {voice.available
+                        ? `${voice.voiceName} · ${voice.natural ? t('vaVoiceNatural', language) : t('vaVoiceBasic', language)}`
+                        : t('vaVoiceNone', language)}
+                    </p>
+                    <p className="va-settings-note">{t('vaVoiceHelp', language)}</p>
+                    <button
+                      type="button"
+                      className="va-read"
+                      style={{ marginLeft: 0, justifySelf: 'start' }}
+                      onClick={() =>
+                        speak(
+                          voiceSample(language),
+                          language
+                        )
+                      }
+                    >
+                      <Volume2 size={13} strokeWidth={1.8} /> {t('vaVoiceTest', language)}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
               <div className="va-scroll" ref={scrollRef}>
                 {turns.length === 0 && (
                   <div className="va-empty">
@@ -745,6 +958,8 @@ export const VoiceAgent: React.FC<Props> = ({
                 {t('vaHint', language)}
                 {!speechSupported ? ` · ${t('vaNoVoice', language)}` : ''}
               </p>
+                </>
+              )}
             </div>
           </div>
 

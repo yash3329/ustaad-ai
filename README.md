@@ -43,6 +43,8 @@ A phone opens on your screen — the same phone you see in the big picture, but 
 
 The phone remembers the whole talk, so you can read back what you said and what Ustaad said.
 
+Tap the **gear** inside the phone to open the settings sheet: you can connect an online AI key there (see below) and check which voice your phone is using.
+
 ### 4. Every answer is a 4-part field workflow
 Ustaad never gives a vague robot reply. Every answer follows the way a senior workman thinks:
 
@@ -127,7 +129,8 @@ src/components/         Header, hero, demos, scanner, chat, footer
 src/data/i18n.ts        English, Hindi and Telugu words
 src/components/VoiceAgent.tsx  The pop-up phone: mic, camera, live talk
 src/data/presets.ts     The 3 one-tap demo cases
-src/data/workflows.ts   What / Where / How / Fix answers
+src/data/workflows.ts   What / Where / How / Fix answers + safety gates
+src/utils/ai.ts         Optional online AI (bring your own key)
 src/utils/scanner.ts    On-device photo check
 src/utils/assistant.ts  On-device question answers
 src/utils/speech.ts     Browser mic and speaker helpers
@@ -146,6 +149,26 @@ The site uses a tiny hand-written scroll effect (one `IntersectionObserver`, no 
 - you tick off a finished repair step.
 
 Only `transform` and `opacity` change, so a 4 GB phone still holds 60 fps, and the whole thing switches off if your phone asks for reduced motion.
+
+---
+
+## Wants answers to *any* question, like an online AI?
+
+Ustaad answers every field safety question with **no key and no internet**. If you want it to answer general questions too — anything you type — switch on **Online AI**:
+
+1. Open the phone and tap the **gear**.
+2. Paste an **OpenAI-compatible API key** (OpenAI, Groq or OpenRouter — buttons are right there).
+3. Pick the model and base URL if you want to change them.
+4. Tick **Use online AI for answers** and tap **Save in this browser**.
+
+Now any question gets a real AI answer, in English, Hindi and Telugu.
+
+Two things stay the same, even with online AI on:
+
+- The answer still arrives as the same four safe steps, with the **STOP · isolate first** lock, the tools, the PPE and the "call a licensed technician" line.
+- If the AI is slow or down, Ustaad quietly uses the built-in field answer instead and tells you so.
+
+The key is kept **only in your browser** (localStorage). It is not in the code, not in the website files, and it is sent to the endpoint you chose and nowhere else.
 
 ---
 
@@ -182,6 +205,15 @@ It runs **inside your browser**.
 | Telugu | తెలుగు | te-IN |
 
 Voice input and voice output use your browser's built-in speech tools. If your browser does not support them, or the mic is blocked, the phone says so and you can type instead — the answer is exactly the same.
+
+### Why Telugu and Hindi sound clearer now
+
+- Ustaad picks the **best voice on your phone** for the language (a natural/neural voice beats a robotic one), not just the first one it finds.
+- Telugu is spoken a little slower and is split into **short sentences**, so it does not get cut off or rush.
+- If your phone has **no Telugu voice installed**, Ustaad will **not** read Telugu in an English voice (that is what makes it sound garbled). It shows "no voice installed" with the steps to add one, and the text is still on screen.
+- Tap **Hear a sample** in the gear settings to check your phone's voice.
+
+Android: `Settings → Text-to-speech → Install voice data → తెలుగు / हिन्दी`.
 
 ---
 

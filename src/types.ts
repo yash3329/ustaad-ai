@@ -76,8 +76,8 @@ export interface SafetyGate {
 export interface FieldWorkflow {
   key: string;
   urgent: boolean;
-  /** Where the workflow came from: spoken question or camera/photo scan. */
-  source: 'voice' | 'scan';
+  /** Where the workflow came from: spoken question, photo scan or online AI. */
+  source: 'voice' | 'scan' | 'ai';
   stages: WorkflowStage[];
   /** Short text read aloud by the voice agent. */
   spoken: LocalizedText;
