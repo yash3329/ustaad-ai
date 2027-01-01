@@ -32,7 +32,7 @@ Do not have a photo handy? Tap any one of these:
 One tap loads the picture, draws the danger boxes and shows the advice in your language.
 
 ### 3. Talk to the live voice agent (the phone that pops up)
-Tap any **mic** or **Open voice agent** button on the site.
+Tap the **phone picture itself**, any **mic**, or **Open voice agent** — the picture glows, pulses and opens the same working phone.
 
 A phone opens on your screen — the same phone you see in the big picture, but now it really works:
 
@@ -50,10 +50,21 @@ Ustaad never gives a vague robot reply. Every answer follows the way a senior wo
 | --- | --- |
 | 01 | **What is it?** — the name of the fault and how dangerous it is |
 | 02 | **Where is it?** — the exact points to look at on the job |
-| 03 | **How does it happen?** — the real cause, so it does not come back |
-| 04 | **How we do it** — the safe steps, in order |
+| 03 | **How does it work?** — how the fault behaves, so it does not come back |
+| 04 | **How to fix safely** — the safe steps, in order |
 
-In the phone and in the side panel you can **tick each step** as you finish it, and watch the progress bar fill up.
+Every answer also lists the **tools you need** and the **PPE to wear**, plus the moment you must **call a licensed technician**.
+
+#### The STOP lock (most important part)
+Every electrical, gas, water or battery job starts with a big **STOP · ISOLATE FIRST** card:
+
+- Switch off the main breaker, close the gas or water valve, or take off the negative battery cable — whichever the job needs.
+- Prove it is dead with a tester.
+- Tap **I have isolated it** to unlock the repair steps.
+
+**Until you confirm that, the repair steps stay locked and cannot be ticked.** The card is red for high-risk jobs, and the answer shows a **HIGH RISK · call a licensed technician** chip.
+
+Once unlocked, tick each step as you finish it and watch the progress bar fill up.
 
 Try asking:
 - "Sparks from switch"
@@ -122,6 +133,19 @@ src/utils/assistant.ts  On-device question answers
 src/utils/speech.ts     Browser mic and speaker helpers
 server.ts               Simple web server
 ```
+
+---
+
+## What about the little animations?
+
+The site uses a tiny hand-written scroll effect (one `IntersectionObserver`, no animation library). Sections fade up lightly and hairline borders draw when they enter the screen. Amber bloom flashes only appear when something real happens:
+
+- you press the mic,
+- the camera snaps a hazard photo,
+- a high-risk STOP alert fires (red bloom),
+- you tick off a finished repair step.
+
+Only `transform` and `opacity` change, so a 4 GB phone still holds 60 fps, and the whole thing switches off if your phone asks for reduced motion.
 
 ---
 

@@ -13,7 +13,7 @@ interface Props {
 export const Hero: React.FC<Props> = ({ language, onOpenScanner, onOpenDemos }) => (
   <section className="hero" aria-label="Ustaad AI hero">
     <img className="hero-media" src={heroImage} alt="Ustaad AI pocket safety scanner" />
-    <div className="hero-content">
+    <div className="hero-content" data-reveal>
       <div className="hero-label">
         <span className="amber-dot" />
         {t('heroLabel', language)}

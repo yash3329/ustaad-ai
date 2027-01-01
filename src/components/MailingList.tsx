@@ -35,7 +35,7 @@ export const MailingList: React.FC<Props> = ({ language, onOpenModal }) => {
 
   return (
     <section className="mailing" id="safety">
-      <div className="container mailing-inner">
+      <div className="container mailing-inner" data-reveal>
         <h2 className="h-lg">{t('mailingTitle', language)}</h2>
         <p>{t('mailingBody', language)}</p>
         <form className="mailing-form" onSubmit={handleSubmit} noValidate>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { t } from './data/i18n';
 import { canSpeak, speak, stopSpeaking } from './utils/speech';
+import { startReveals } from './utils/motion';
 import { Language, Trade } from './types';
 import { NoticeBar } from './components/NoticeBar';
 import { Header } from './components/Header';
@@ -55,6 +56,9 @@ export default function App() {
   }, [language]);
 
   useEffect(() => () => stopSpeaking(), []);
+
+  // Scroll reveals: one IntersectionObserver for the whole page.
+  useEffect(() => startReveals(), []);
 
   const dismissNotice = () => {
     setNoticeVisible(false);
