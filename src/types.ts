@@ -52,3 +52,34 @@ export interface AssistantReply {
   steps?: Record<Language, string[]>;
   urgent?: boolean;
 }
+
+/** The four questions every field workflow answers. */
+export type WorkflowStageId = 'what' | 'where' | 'how' | 'fix';
+
+export interface WorkflowStage {
+  id: WorkflowStageId;
+  /** Short answer shown in the panel. */
+  body?: LocalizedText;
+  /** Ordered actions, used for the "how we do it" stage. */
+  steps?: Record<Language, string[]>;
+}
+
+export interface FieldWorkflow {
+  key: string;
+  urgent: boolean;
+  /** Where the workflow came from: spoken question or camera/photo scan. */
+  source: 'voice' | 'scan';
+  stages: WorkflowStage[];
+  /** Short text read aloud by the voice agent. */
+  spoken: LocalizedText;
+  /** Safety line, always shown at the bottom of the workflow. */
+  safety?: LocalizedText;
+}
+
+export interface AgentTurn {
+  id: string;
+  role: 'you' | 'ustaad';
+  text: LocalizedText;
+  workflow?: FieldWorkflow;
+  image?: string;
+}

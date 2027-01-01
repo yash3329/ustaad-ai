@@ -16,10 +16,11 @@ interface Props {
   onTradeChange: (trade: Trade) => void;
   onReadAloud: (text: string) => void;
   speaking: boolean;
+  onOpenVoice: () => void;
 }
 
 export const AssistantSection = forwardRef<AssistantHandle, Props>(
-  ({ language, trade, onTradeChange, onReadAloud, speaking }, ref) => {
+  ({ language, trade, onTradeChange, onReadAloud, speaking, onOpenVoice }, ref) => {
     const [input, setInput] = useState('');
     const [listening, setListening] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([
@@ -109,7 +110,7 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
           <div className="full-banner-content">
             <div className="hero-label"><span className="amber-dot" />{t('speakerLabel', language)}</div>
             <h2>{t('speakerTitle', language)}</h2>
-            <button type="button" className="btn-primary" style={{ background: '#fff', color: '#040404' }} onClick={() => inputRef.current?.focus()}>
+            <button type="button" className="btn-primary" style={{ background: '#fff', color: '#040404' }} onClick={onOpenVoice}>
               {t('speakerCta', language)} <ArrowRight size={15} strokeWidth={1.5} />
             </button>
           </div>
@@ -126,7 +127,12 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
               <div className="chat-panel">
                 <div className="chat-head">
                   <h3>Ustaad <span style={{ color: 'var(--slate)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>/ {TRADE_LABEL[trade][language]}</span></h3>
-                  <span className="mono-chip">{language.toUpperCase()}</span>
+                  <div className="chat-head-tools">
+                    <button type="button" className="btn-outline btn-sm" onClick={onOpenVoice}>
+                      <Mic size={13} strokeWidth={1.6} /> {t('vaOpen', language)}
+                    </button>
+                    <span className="mono-chip">{language.toUpperCase()}</span>
+                  </div>
                 </div>
 
                 <div className="chat-log" ref={logRef} aria-live="polite">
@@ -226,7 +232,21 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
                 </div>
 
                 <div>
-                  <span className="mono-chip">03 / {t('sideLangTitle', language)}</span>
+                  <span className="mono-chip">03 / {t('vaWorkflow', language)}</span>
+                  <h4 style={{ marginTop: 14 }}>{t('vaWorkflow', language)}</h4>
+                  <ul className="side-list" style={{ marginTop: 12 }}>
+                    <li><span className="amber-dot" style={{ marginTop: 5 }} />{t('wfWhat', language)}</li>
+                    <li><span className="amber-dot" style={{ marginTop: 5 }} />{t('wfWhere', language)}</li>
+                    <li><span className="amber-dot" style={{ marginTop: 5 }} />{t('wfHow', language)}</li>
+                    <li><span className="amber-dot" style={{ marginTop: 5 }} />{t('wfFix', language)}</li>
+                  </ul>
+                  <button type="button" className="btn-outline btn-sm" style={{ marginTop: 14 }} onClick={onOpenVoice}>
+                    <Mic size={13} strokeWidth={1.6} /> {t('vaOpen', language)}
+                  </button>
+                </div>
+
+                <div>
+                  <span className="mono-chip">04 / {t('sideLangTitle', language)}</span>
                   <h4 style={{ marginTop: 14 }}>{t('sideLangTitle', language)}</h4>
                   <p className="body" style={{ fontSize: 13, marginTop: 8 }}>{t('sideLangBody', language)}</p>
                 </div>
