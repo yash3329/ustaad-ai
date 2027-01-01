@@ -2225,3 +2225,395 @@ video {
     display: none;
   }
 }
+
+/* ============================================================
+   Safety gate, tools, PPE, escalation (voice agent)
+   ============================================================ */
+.va-gate {
+  padding: 10px;
+  border: 1px solid #4a3c00;
+  border-radius: 6px;
+  background: #151100;
+}
+.va-gate.is-urgent {
+  border-color: #7a1f14;
+  background: #1a0a08;
+}
+.va-gate.is-open {
+  border-color: #2f6b2f;
+  background: #0b140b;
+}
+.va-gate-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.va-gate.is-urgent .va-gate-title {
+  color: #ff8a78;
+}
+.va-gate-body {
+  margin: 7px 0 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e8e8e8;
+}
+.va-gate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 8px 11px;
+  border-radius: 4px;
+  background: var(--amber);
+  color: #040404;
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background 0.2s var(--ease), transform 0.12s var(--ease);
+}
+.va-gate-btn:hover {
+  background: #ffd633;
+}
+.va-gate-locked {
+  margin: 7px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #8a8a8a;
+}
+.va-gate-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #79d879;
+}
+.va-stage-card.is-locked {
+  opacity: 0.55;
+}
+.va-step:disabled {
+  cursor: not-allowed;
+}
+.va-kit {
+  display: grid;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--wf-line, #2a2a2a);
+}
+.va-kit-block {
+  display: grid;
+  gap: 3px;
+}
+.va-kit-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wf-muted, #8a8a8a);
+}
+.va-kit-list {
+  margin: 0;
+  padding-left: 14px;
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--wf-text, #d4d4d4);
+}
+.va-escalate {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 9px;
+  border-left: 2px solid #ff6a55;
+  border-radius: 4px;
+  background: rgba(255, 106, 85, 0.08);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--wf-text, #f2dcd7);
+}
+.va-escalate svg {
+  flex: none;
+  margin-top: 2px;
+  color: #ff8a78;
+}
+.va-escalate strong {
+  color: #ff9e8f;
+  font-weight: 500;
+}
+.va-risk {
+  padding: 3px 6px;
+  border: 1px solid #7a1f14;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff8a78;
+}
+.va-side .va-gate {
+  border-color: #e2c36a;
+  background: #fffbe9;
+}
+.va-side .va-gate.is-urgent {
+  border-color: #d9a29a;
+  background: #fff4f2;
+}
+.va-side .va-gate.is-open {
+  border-color: #b9d6b9;
+  background: #f1f8f1;
+}
+.va-side .va-gate-title {
+  color: #8a6a00;
+}
+.va-side .va-gate.is-urgent .va-gate-title {
+  color: #a01f10;
+}
+.va-side .va-gate-body {
+  color: #3f4040;
+}
+.va-side .va-gate-locked {
+  color: #77787a;
+}
+.va-side .va-gate-done {
+  color: #1f6b1f;
+}
+.va-side .va-escalate {
+  background: #fff1ef;
+  color: #5c2a22;
+}
+.va-side .va-escalate strong {
+  color: #a01f10;
+}
+.va-side .va-escalate svg {
+  color: #a01f10;
+}
+.va-side .va-risk {
+  border-color: #e6b4ac;
+  color: #a01f10;
+}
+
+/* ============================================================
+   Scroll reveals — transform/opacity only, no layout cost
+   ============================================================ */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.reveal-rule {
+  position: relative;
+}
+.reveal-rule::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 14px;
+  background: var(--line);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.8s var(--ease);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 140ms);
+}
+.reveal-rule.is-in::after {
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   Bloom bursts and micro-pops (GPU friendly)
+   ============================================================ */
+.bloom {
+  position: fixed;
+  z-index: 320;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) scale(0.25);
+  opacity: 0.95;
+  animation: bloom-out 640ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  background: radial-gradient(circle, rgba(255, 199, 0, 0.95) 0%, rgba(255, 199, 0, 0.35) 42%, rgba(255, 199, 0, 0) 72%);
+}
+.bloom-red {
+  background: radial-gradient(circle, rgba(255, 74, 54, 0.95) 0%, rgba(255, 74, 54, 0.35) 44%, rgba(255, 74, 54, 0) 74%);
+}
+.bloom-white {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.3) 44%, rgba(255, 255, 255, 0) 74%);
+}
+@keyframes bloom-out {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.25);
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(16);
+    opacity: 0;
+  }
+}
+.bloom-pop {
+  animation: bloom-pop 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes bloom-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ============================================================
+   Campaign phone picture — clickable, pulsing cue
+   Design unchanged: the photo, its text and buttons stay exactly
+   where they are. Only a hover/focus glow is layered on top.
+   ============================================================ */
+.campaign-phone-btn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.campaign-phone-btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.campaign-phone-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 47% 43%, rgba(255, 199, 0, 0.28) 0%, rgba(255, 199, 0, 0.11) 20%, rgba(255, 199, 0, 0) 44%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.campaign-phone-btn::after {
+  content: '';
+  position: absolute;
+  left: 47%;
+  top: 43%;
+  z-index: 1;
+  width: 108px;
+  height: 108px;
+  margin: -54px 0 0 -54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 199, 0, 0.75);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+.campaign-phone-btn:hover::before,
+.campaign-phone-btn:focus-visible::before {
+  opacity: 1;
+}
+.campaign-phone-btn:hover::after,
+.campaign-phone-btn:focus-visible::after {
+  animation: phone-cue 1.9s var(--ease) infinite;
+}
+@keyframes phone-cue {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.campaign-phone-hint {
+  position: absolute;
+  right: 40px;
+  top: 24px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(4, 4, 4, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.campaign-phone-btn:hover .campaign-phone-hint,
+.campaign-phone-btn:focus-visible .campaign-phone-hint {
+  background: rgba(255, 199, 0, 0.92);
+  border-color: rgba(255, 199, 0, 0.92);
+  color: #040404;
+}
+.campaign-phone-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .reveal-rule::after {
+    transform: scaleX(1);
+    transition: none;
+  }
+  .bloom,
+  .bloom-pop,
+  .campaign-phone-btn:hover::after,
+  .campaign-phone-btn:focus-visible::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .campaign-phone-hint {
+    right: 16px;
+    top: 16px;
+    padding: 6px 9px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .campaign-phone-btn::after {
+    left: 47%;
+    top: 40%;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+  }
+}

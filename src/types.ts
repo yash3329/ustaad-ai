@@ -64,6 +64,15 @@ export interface WorkflowStage {
   steps?: Record<Language, string[]>;
 }
 
+export interface SafetyGate {
+  /** Big STOP line shown before anything else. */
+  title: LocalizedText;
+  /** Exactly what must be isolated and how to prove it. */
+  body: LocalizedText;
+  /** Tick label the worker must confirm to unlock the repair steps. */
+  confirm: LocalizedText;
+}
+
 export interface FieldWorkflow {
   key: string;
   urgent: boolean;
@@ -74,6 +83,14 @@ export interface FieldWorkflow {
   spoken: LocalizedText;
   /** Safety line, always shown at the bottom of the workflow. */
   safety?: LocalizedText;
+  /** Mandatory isolation lock. Repair steps stay locked until confirmed. */
+  gate: SafetyGate;
+  /** Tools needed for the job. */
+  tools: Record<Language, string[]>;
+  /** PPE that must be worn. */
+  ppe: Record<Language, string[]>;
+  /** When to stop and call a licensed professional. */
+  escalate?: LocalizedText;
 }
 
 export interface AgentTurn {

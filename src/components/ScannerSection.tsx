@@ -157,7 +157,7 @@ export const ScannerSection = forwardRef<ScannerHandle, Props>(
       <section className="section" id="scanner">
         <div className="container">
           <div className="split-feature">
-            <div>
+            <div data-reveal>
               <div className="eyebrow">{t('scannerEyebrow', language)}</div>
               <h2 className="h-display" style={{ marginTop: 14 }}>{t('scannerTitle', language)}</h2>
               <p className="body">{t('scannerLead', language)}</p>
@@ -181,13 +181,13 @@ export const ScannerSection = forwardRef<ScannerHandle, Props>(
                 }}
               />
             </div>
-            <div className="split-media">
+            <div className="split-media" data-reveal>
               <img src={DEMO_PRESETS[0].image} alt="Hazard scan preview" />
             </div>
           </div>
 
           <div className="sub-features">
-            <div className="sub-feature">
+            <div className="sub-feature" data-reveal>
               <span className="mono-chip">01 / {t('high', language)}</span>
               <h3>{t('scannerATitle', language)}</h3>
               <p>{t('scannerABody', language)}</p>
@@ -195,7 +195,7 @@ export const ScannerSection = forwardRef<ScannerHandle, Props>(
                 {t('scannerACta', language)} <ArrowRight size={14} strokeWidth={1.5} />
               </button>
             </div>
-            <div className="sub-feature">
+            <div className="sub-feature" data-reveal>
               <span className="mono-chip">02 / {t('medium', language)}</span>
               <h3>{t('scannerBTitle', language)}</h3>
               <p>{t('scannerBBody', language)}</p>

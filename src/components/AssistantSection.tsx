@@ -118,12 +118,12 @@ export const AssistantSection = forwardRef<AssistantHandle, Props>(
 
         <section className="section-tight" id="assistant">
           <div className="container">
-            <div style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: 24 }} data-reveal>
               <div className="eyebrow">{t('assistantStatus', language)}</div>
               <h2 className="h-lg" style={{ marginTop: 10 }}>{t('assistantTitle', language)}</h2>
             </div>
 
-            <div className="assistant-wrap">
+            <div className="assistant-wrap" data-reveal>
               <div className="chat-panel">
                 <div className="chat-head">
                   <h3>Ustaad <span style={{ color: 'var(--slate)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>/ {TRADE_LABEL[trade][language]}</span></h3>

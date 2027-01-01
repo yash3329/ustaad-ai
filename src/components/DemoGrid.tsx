@@ -12,7 +12,7 @@ interface Props {
 export const DemoGrid: React.FC<Props> = ({ language, onRunPreset }) => (
   <section className="section" id="demos">
     <div className="container">
-      <div className="grid-heading">
+      <div className="grid-heading reveal-rule" data-reveal>
         <div>
           <h2 className="h-lg">{t('demosTitle', language)}</h2>
           <p className="body" style={{ marginTop: 10 }}>{t('demosSubtitle', language)}</p>
@@ -25,6 +25,7 @@ export const DemoGrid: React.FC<Props> = ({ language, onRunPreset }) => (
             key={preset.id}
             type="button"
             className="card-tile"
+            data-reveal
             onClick={() => onRunPreset(preset.id)}
           >
             <div className="tile-media">

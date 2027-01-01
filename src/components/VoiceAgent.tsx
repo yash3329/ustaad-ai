@@ -3,17 +3,23 @@ import {
   AlertTriangle,
   Camera,
   Check,
+  HardHat,
   Keyboard,
+  Lock,
   Mic,
+  PhoneCall,
+  ShieldAlert,
   Square,
   Volume2,
   VolumeX,
+  Wrench,
   X,
 } from 'lucide-react';
 import { pick, t, TRADE_LABEL } from '../data/i18n';
 import { DEMO_PRESETS } from '../data/presets';
 import { buildQuestionWorkflow, buildScanWorkflow, scanHeadline } from '../data/workflows';
 import { analyzeFrame } from '../utils/scanner';
+import { bloomFrom } from '../utils/motion';
 import { canListen, canSpeak, speak, startLiveListening, stopSpeaking, ListenError } from '../utils/speech';
 import { AgentTurn, FieldWorkflow, Language, LocalizedText, ScanResult, Trade, WorkflowStageId } from '../types';
 
@@ -88,8 +94,11 @@ export const VoiceAgent: React.FC<Props> = ({
   const [scanning, setScanning] = useState(false);
   const [muted, setMuted] = useState(false);
   const [doneSteps, setDoneSteps] = useState<Record<string, boolean>>({});
+  // Isolation gate: repair steps stay locked until the worker confirms it.
+  const [gateOpen, setGateOpen] = useState<Record<string, boolean>>({});
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const screenRef = useRef<HTMLDivElement | null>(null);
   const lastTurnRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -139,7 +148,9 @@ export const VoiceAgent: React.FC<Props> = ({
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) videoRef.current.srcObject = null;
     setCameraOn(false);
+    setCameraError(false);
   }, []);
 
   const clearListenWatchdog = useCallback(() => {
@@ -166,6 +177,7 @@ export const VoiceAgent: React.FC<Props> = ({
     setStatus('idle');
     setInterim('');
     setTyping(false);
+    setScanning(false);
     return undefined;
   }, [open, stopCamera, stopListening]);
 
@@ -268,17 +280,20 @@ export const VoiceAgent: React.FC<Props> = ({
         };
         setTurns((prev) => [...prev, botTurn]);
         setStatus('idle');
+        if (workflow.urgent) bloomFrom(screenRef.current, 'red');
         if (fromVoice || !mutedRef.current) speakText(pick(workflow.spoken, language));
       }, 420);
     },
     [clearTimers, language, speakText, trade]
   );
 
-  const toggleMic = useCallback(() => {
+  const toggleMic = useCallback(
+    (element?: HTMLElement) => {
     if (status === 'listening') {
       stopListening();
       return;
     }
+    bloomFrom(element ?? null, 'amber');
     setNotice(null);
     setTyping(false);
     stopSpeaking();
@@ -330,7 +345,9 @@ export const VoiceAgent: React.FC<Props> = ({
       setNotice(t('vaNoVoice', language));
       setTyping(true);
     }
-  }, [ask, clearListenWatchdog, language, status]);
+    },
+    [ask, clearListenWatchdog, language, status]
+  );
 
   const startCamera = useCallback(async () => {
     setNotice(null);
@@ -373,12 +390,14 @@ export const VoiceAgent: React.FC<Props> = ({
       };
       setTurns((prev) => [...prev, turn]);
       setTradeSafe(result.trade);
+      if (workflow.urgent) bloomFrom(screenRef.current, 'red');
       speakText(pick(workflow.spoken, language));
     },
     [language, setTradeSafe, speakText]
   );
 
-  const capture = useCallback(async () => {
+  const capture = useCallback(async (element?: HTMLElement) => {
+    bloomFrom(element ?? null, 'amber');
     const video = videoRef.current;
     if (!video || !video.videoWidth) {
       setCameraError(true);
@@ -427,15 +446,27 @@ export const VoiceAgent: React.FC<Props> = ({
     stopCamera();
     stopSpeaking();
     setTurns([]);
-    setDoneSteps({});
+    resetGates();
     setNotice(null);
     setInput('');
     setStatus('idle');
     setTyping(false);
   };
 
-  const toggleStep = (key: string) => {
+  const toggleStep = (key: string, element?: HTMLElement) => {
+    const willBeDone = !doneSteps[key];
+    if (willBeDone && element) bloomFrom(element, 'amber');
     setDoneSteps((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const confirmGate = (workflowKey: string, element?: HTMLElement) => {
+    bloomFrom(element ?? screenRef.current, 'red');
+    setGateOpen((prev) => ({ ...prev, [workflowKey]: true }));
+  };
+
+  const resetGates = () => {
+    setGateOpen({});
+    setDoneSteps({});
   };
 
   if (!open) return null;
@@ -473,7 +504,7 @@ export const VoiceAgent: React.FC<Props> = ({
               <span className="va-speaker" />
             </div>
 
-            <div className="va-screen">
+            <div className="va-screen" ref={screenRef}>
               <header className="va-head">
                 <div className="va-brand">
                   Ustaad <span>( AI )</span>
@@ -580,6 +611,8 @@ export const VoiceAgent: React.FC<Props> = ({
                           workflow={turn.workflow}
                           language={language}
                           doneSteps={doneSteps}
+                          gateOpen={Boolean(gateOpen[turn.workflow.key])}
+                          onConfirmGate={(element) => confirmGate(turn.workflow?.key ?? '', element)}
                           onToggleStep={toggleStep}
                           compact
                           doneLabel={t('vaStepDone', language)}
@@ -615,7 +648,7 @@ export const VoiceAgent: React.FC<Props> = ({
                 <div className="va-camera">
                   <video ref={videoRef} className="va-video" playsInline muted />
                   <div className="va-camera-bar">
-                    <button type="button" className="va-capture" onClick={() => void capture()}>
+                    <button type="button" className="va-capture" onClick={(event) => void capture(event.currentTarget)}>
                       <Camera size={15} strokeWidth={1.8} /> {t('vaCapture', language)}
                     </button>
                     <button type="button" className="va-camera-cancel" onClick={stopCamera}>
@@ -657,9 +690,9 @@ export const VoiceAgent: React.FC<Props> = ({
                     <button
                       type="button"
                       className="va-icon-btn"
-                      onClick={() => {
+                      onClick={(event) => {
                         setTyping(false);
-                        toggleMic();
+                        toggleMic(event.currentTarget);
                       }}
                       aria-label={t('vaStart', language)}
                       title={t('vaStart', language)}
@@ -673,7 +706,7 @@ export const VoiceAgent: React.FC<Props> = ({
                   <button
                     type="button"
                     className={`va-mic${status === 'listening' ? ' is-on' : ''}`}
-                    onClick={toggleMic}
+                    onClick={(event) => toggleMic(event.currentTarget)}
                     aria-pressed={status === 'listening'}
                     aria-label={status === 'listening' ? t('vaStop', language) : t('vaStart', language)}
                     title={status === 'listening' ? t('vaStop', language) : t('vaStart', language)}
@@ -729,6 +762,8 @@ export const VoiceAgent: React.FC<Props> = ({
                   workflow={latestWorkflow.workflow}
                   language={language}
                   doneSteps={doneSteps}
+                  gateOpen={Boolean(gateOpen[latestWorkflow.workflow.key])}
+                  onConfirmGate={(element) => confirmGate(latestWorkflow.workflow.key, element)}
                   onToggleStep={toggleStep}
                   doneLabel={t('vaStepDone', language)}
                   onRead={() => speakText(pick(latestWorkflow.workflow.spoken, language))}
@@ -772,7 +807,9 @@ interface WorkflowViewProps {
   workflow: FieldWorkflow;
   language: Language;
   doneSteps: Record<string, boolean>;
-  onToggleStep: (key: string) => void;
+  gateOpen: boolean;
+  onConfirmGate: (el: HTMLElement) => void;
+  onToggleStep: (key: string, el: HTMLElement) => void;
   doneLabel: string;
   compact?: boolean;
   onRead?: () => void;
@@ -783,65 +820,141 @@ const WorkflowView: React.FC<WorkflowViewProps> = ({
   workflow,
   language,
   doneSteps,
+  gateOpen,
+  onConfirmGate,
   onToggleStep,
   doneLabel,
   compact = false,
   onRead,
   readLabel,
-}) => (
-  <div className={`va-wf${compact ? ' is-compact' : ''}`}>
-    <div className="va-wf-head">
-      {workflow.urgent && (
-        <span className="va-stop">
-          <AlertTriangle size={12} strokeWidth={2} /> {t('vaStopChip', language)}
-        </span>
-      )}
-      <span className="va-wf-source">{t('vaWorkflow', language)}</span>
-      {onRead && (
-        <button type="button" className="va-read" onClick={onRead}>
-          <Volume2 size={13} strokeWidth={1.8} /> {readLabel}
-        </button>
-      )}
-    </div>
+}) => {
+  const tools = workflow.tools[language] ?? workflow.tools.en;
+  const ppe = workflow.ppe[language] ?? workflow.ppe.en;
 
-    <div className="va-wf-stages">
-      {workflow.stages.map((stage) => {
-        const label = t(STAGE_KEY[stage.id], language);
-        const body = stage.body ? pick(stage.body, language) : '';
-        const steps = stage.steps ? stage.steps[language] ?? stage.steps.en : null;
-        return (
-          <div key={stage.id} className={`va-stage-card va-stage-${stage.id}`}>
-            <div className="va-stage-label">{label}</div>
-            {body && <p className="va-stage-body">{body}</p>}
-            {steps && (
-              <ol className="va-stage-steps">
-                {steps.map((step, index) => {
-                  const key = `${workflow.key}:${index}`;
-                  const done = Boolean(doneSteps[key]);
-                  return (
-                    <li key={key} className={done ? 'done' : ''}>
-                      <button
-                        type="button"
-                        className="va-step"
-                        aria-pressed={done}
-                        aria-label={`${doneLabel}: ${step}`}
-                        onClick={() => onToggleStep(key)}
-                      >
-                        <span className="va-step-box">{done ? <Check size={11} strokeWidth={3} /> : index + 1}</span>
-                        <span className="va-step-text">{step}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
+  return (
+    <div className={`va-wf${compact ? ' is-compact' : ''}`}>
+      <div className="va-wf-head">
+        {workflow.urgent && (
+          <span className="va-stop">
+            <AlertTriangle size={12} strokeWidth={2} /> {t('vaStopChip', language)}
+          </span>
+        )}
+        <span className="va-wf-source">{t('vaWorkflow', language)}</span>
+        {workflow.urgent && <span className="va-risk">{t('vaHighRisk', language)}</span>}
+        {onRead && (
+          <button type="button" className="va-read" onClick={onRead}>
+            <Volume2 size={13} strokeWidth={1.8} /> {readLabel}
+          </button>
+        )}
+      </div>
+
+      {/* Mandatory isolation lock — nothing below can be ticked before this. */}
+      <div
+        className={`va-gate${gateOpen ? ' is-open' : ''}${workflow.urgent ? ' is-urgent' : ''}`}
+        role="group"
+        aria-label={pick(workflow.gate.title, language)}
+      >
+        <div className="va-gate-title">
+          <ShieldAlert size={14} strokeWidth={2} />
+          <span>{pick(workflow.gate.title, language)}</span>
+        </div>
+        <p className="va-gate-body">{pick(workflow.gate.body, language)}</p>
+        {gateOpen ? (
+          <p className="va-gate-done">
+            <Check size={12} strokeWidth={3} /> {t('vaGateDone', language)}
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="va-gate-btn"
+            onClick={(event) => onConfirmGate(event.currentTarget)}
+          >
+            <Lock size={13} strokeWidth={2} /> {t('vaGateConfirm', language)}
+          </button>
+        )}
+        {!gateOpen && <p className="va-gate-locked">{t('vaGateLocked', language)}</p>}
+      </div>
+
+      <div className="va-wf-stages">
+        {workflow.stages.map((stage) => {
+          const label = t(STAGE_KEY[stage.id], language);
+          const body = stage.body ? pick(stage.body, language) : '';
+          const steps = stage.steps ? stage.steps[language] ?? stage.steps.en : null;
+          const locked = stage.id === 'fix' && !gateOpen;
+          return (
+            <div key={stage.id} className={`va-stage-card va-stage-${stage.id}${locked ? ' is-locked' : ''}`}>
+              <div className="va-stage-label">{label}</div>
+              {body && <p className="va-stage-body">{body}</p>}
+              {steps && (
+                <ol className="va-stage-steps">
+                  {steps.map((step, index) => {
+                    const key = `${workflow.key}:${index}`;
+                    const done = Boolean(doneSteps[key]);
+                    return (
+                      <li key={key} className={done ? 'done' : ''}>
+                        <button
+                          type="button"
+                          className="va-step"
+                          aria-pressed={done}
+                          aria-disabled={locked}
+                          disabled={locked}
+                          title={locked ? t('vaStepLocked', language) : `${doneLabel}: ${step}`}
+                          aria-label={`${doneLabel}: ${step}`}
+                          onClick={(event) => {
+                            if (locked) return;
+                            onToggleStep(key, event.currentTarget);
+                          }}
+                        >
+                          <span className="va-step-box">
+                            {done ? <Check size={11} strokeWidth={3} /> : index + 1}
+                          </span>
+                          <span className="va-step-text">{step}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="va-kit">
+        <div className="va-kit-block">
+          <div className="va-kit-label">
+            <Wrench size={11} strokeWidth={2} /> {t('vaTools', language)}
           </div>
-        );
-      })}
-    </div>
+          <ul className="va-kit-list">
+            {tools.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="va-kit-block">
+          <div className="va-kit-label">
+            <HardHat size={11} strokeWidth={2} /> {t('vaPpe', language)}
+          </div>
+          <ul className="va-kit-list">
+            {ppe.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
-    {workflow.safety && <p className="va-wf-safety">{pick(workflow.safety, language)}</p>}
-  </div>
-);
+      {workflow.escalate && (
+        <p className="va-escalate">
+          <PhoneCall size={12} strokeWidth={2} />
+          <span>
+            <strong>{t('vaEscalate', language)}:</strong> {pick(workflow.escalate, language)}
+          </span>
+        </p>
+      )}
+
+      {workflow.safety && <p className="va-wf-safety">{pick(workflow.safety, language)}</p>}
+    </div>
+  );
+};
 
 export default VoiceAgent;

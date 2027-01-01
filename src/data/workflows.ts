@@ -1,4 +1,13 @@
-import { AssistantReply, FieldWorkflow, LocalizedText, ScanResult, Trade, WorkflowStage } from '../types';
+import {
+  AssistantReply,
+  FieldWorkflow,
+  Language,
+  LocalizedText,
+  SafetyGate,
+  ScanResult,
+  Trade,
+  WorkflowStage,
+} from '../types';
 import { getAssistantReply } from '../utils/assistant';
 import { pick } from './i18n';
 
@@ -264,6 +273,8 @@ export function buildQuestionWorkflow(
     te: speakable([pick(detail.what, 'te'), steps ? steps.te[0] : '']),
   };
 
+  const info = SAFETY_INFO[reply.key] ?? SAFETY_INFO.fallback;
+
   return {
     reply,
     workflow: {
@@ -273,6 +284,10 @@ export function buildQuestionWorkflow(
       stages,
       spoken,
       safety: SAFETY,
+      gate: info.gate,
+      tools: info.tools,
+      ppe: info.ppe,
+      escalate: info.escalate,
     },
   };
 }
@@ -297,10 +312,16 @@ export function buildScanWorkflow(result: ScanResult): FieldWorkflow {
     te: speakable([pick(finding.title, 'te'), pick(result.firstStep, 'te')]),
   };
 
+  const info = SCAN_SAFETY[result.trade] ?? SCAN_SAFETY.all;
+
   return {
     key: `scan-${finding.id}`,
     urgent: finding.severity === 'high',
     source: 'scan',
+    gate: info.gate,
+    tools: info.tools,
+    ppe: info.ppe,
+    escalate: info.escalate,
     stages: [
       { id: 'what', body: finding.title },
       { id: 'where', body: where },
@@ -321,3 +342,404 @@ export function scanHeadline(result: ScanResult): LocalizedText {
     te: `మీ ఫోటో చూశాను. ${pick(finding.title, 'te')} — ${pick(result.firstStep, 'te')}`,
   };
 }
+
+/* ============================================================
+   LIFE-SAFETY LAYER
+   Every workflow is locked behind an isolation gate. No repair step can be
+   ticked until the worker confirms the energy source is isolated, and every
+   answer carries the exact tools, PPE and escalation point for that fault.
+   ============================================================ */
+
+export interface SafetyInfo {
+  gate: SafetyGate;
+  tools: Record<Language, string[]>;
+  ppe: Record<Language, string[]>;
+  escalate?: LocalizedText;
+}
+
+const ELECTRICAL_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · ISOLATE POWER FIRST',
+    hi: 'रुकें · पहले बिजली बंद करें',
+    te: 'ఆగండి · ముందు విద్యుత్ ఆపండి',
+  },
+  body: {
+    en: 'Switch OFF the main MCB/breaker and lock the board. Prove the point is dead with a tester: test a known live socket, then your point, then the live socket again. Treat every wire as live until the tester proves it dead.',
+    hi: 'मुख्य MCB/ब्रेकर बंद करें और बोर्ड लॉक करें। टेस्टर से जाँचें: पहले पक्का लाइव सॉकेट, फिर अपनी जगह, फिर दोबारा लाइव सॉकेट। जब तक टेस्टर डेड न बताए, हर तार को लाइव मानें।',
+    te: 'మెయిన్ MCB/బ్రేకర్ ఆఫ్ చేసి బోర్డు లాక్ చేయండి. టెస్టర్‌తో నిరూపించండి: ముందు లైవ్ సాకెట్, తర్వాత మీ చోటు, మళ్లీ లైవ్ సాకెట్. టెస్టర్ డెడ్ అని చెప్పేదాకా ప్రతీ తీగ లైవ్‌గానే భావించండి.',
+  },
+  confirm: {
+    en: 'Main breaker is OFF and the point is proved dead with a tester',
+    hi: 'मुख्य ब्रेकर बंद है और टेस्टर से जगह डेड साबित हुई',
+    te: 'మెయిన్ బ్రేకర్ ఆఫ్, టెస్టర్‌తో చోటు డెడ్ అని నిరూపించాను',
+  },
+};
+
+const GAS_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · CLOSE THE GAS VALVE FIRST',
+    hi: 'रुकें · पहले गैस वाल्व बंद करें',
+    te: 'ఆగండి · ముందు గ్యాస్ వాల్వ్ మూయండి',
+  },
+  body: {
+    en: 'Close the cylinder or mains gas valve fully. Do not touch any flame, match, lighter, phone or electrical switch in that room. Open windows and doors for air. Work only after the smell has cleared.',
+    hi: 'सिलेंडर या मुख्य गैस वाल्व पूरा बंद करें। उस कमरे में आग, माचिस, लाइटर, फ़ोन या बिजली का स्विच न छुएँ। खिड़कियाँ व दरवाज़े खोलें। गंध जाने के बाद ही काम करें।',
+    te: 'సిలిండర్ లేదా మెయిన్ గ్యాస్ వాల్వ్ పూర్తిగా మూయండి. ఆ గదిలో మంట, అగ్గిపుల్ల, లైటర్, ఫోన్ లేదా కరెంట్ స్విచ్ తాకకండి. కిటికీలు, తలుపులు తెరవండి. వాసన పోయిన తర్వాతే పని చేయండి.',
+  },
+  confirm: {
+    en: 'Gas valve is closed, room is ventilated, no flame or switch touched',
+    hi: 'गैस वाल्व बंद, कमरा हवादार, आग या स्विच नहीं छुआ',
+    te: 'గ్యాస్ వాల్వ్ మూసేశాను, గదిలో గాలి ఉంది, మంట లేదా స్విచ్ తాకలేదు',
+  },
+};
+
+const WATER_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · CLOSE THE WATER VALVE FIRST',
+    hi: 'रुकें · पहले पानी का वाल्व बंद करें',
+    te: 'ఆగండి · ముందు నీటి వాల్వ్ మూయండి',
+  },
+  body: {
+    en: 'Close the local shut-off valve and drain the line. Keep every nearby socket, switch and appliance dry and switched off. If water has reached wiring, switch off that MCB before touching anything.',
+    hi: 'स्थानीय वाल्व बंद करें और पानी निकाल दें। पास के सभी सॉकेट, स्विच और उपकरण सूखे व बंद रखें। पानी तारों तक पहुँचा हो तो छूने से पहले वह MCB बंद करें।',
+    te: 'స్థానిక వాల్వ్ మూసి పైపులోని నీరు ఖాళీ చేయండి. దగ్గరి సాకెట్లు, స్విచ్‌లు, పరికరాలు పొడిగా, ఆఫ్‌లో ఉంచండి. నీరు వైరింగ్‌కు చేరితే తాకే ముందు ఆ MCB ఆఫ్ చేయండి.',
+  },
+  confirm: {
+    en: 'Water valve is closed, line drained, nearby electrics dry and off',
+    hi: 'पानी का वाल्व बंद, लाइन खाली, पास की बिजली सूखी व बंद',
+    te: 'నీటి వాల్వ్ మూసేశాను, లైన్ ఖాళీ, దగ్గరి కరెంట్ పొడిగా, ఆఫ్‌లో ఉంది',
+  },
+};
+
+const BATTERY_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · ENGINE OFF, NEGATIVE TERMINAL FIRST',
+    hi: 'रुकें · इंजन बंद, पहले नेगेटिव टर्मिनल',
+    te: 'ఆగండి · ఇంజన్ ఆఫ్, ముందు నెగటివ్ టర్మినల్',
+  },
+  body: {
+    en: 'Switch off the engine and take the key out. Disconnect the NEGATIVE (–) cable first and keep it away from the positive post. Remove rings, watch and metal tools from your hands and never lay a spanner across both posts.',
+    hi: 'इंजन बंद करें और चाबी निकालें। पहले नेगेटिव (–) केबल हटाएँ और उसे पॉज़िटिव पोल से दूर रखें। अंगूठी, घड़ी और धातु के औज़ार उतार दें, पाना दोनों पोल पर कभी न रखें।',
+    te: 'ఇంజన్ ఆఫ్ చేసి కీ తీసేయండి. ముందు నెగటివ్ (–) కేబుల్ తీసి పాజిటివ్ పోల్‌కు దూరంగా ఉంచండి. ఉంగరాలు, గడియారం, లోహ సాధనాలు తీసేయండి; స్పానర్‌ను రెండు పోల్స్ మీద ఎప్పుడూ పెట్టకండి.',
+  },
+  confirm: {
+    en: 'Engine is off and the NEGATIVE (–) cable is disconnected',
+    hi: 'इंजन बंद है और नेगेटिव (–) केबल हटा दिया',
+    te: 'ఇంజన్ ఆఫ్, నెగటివ్ (–) కేబుల్ తీసేశాను',
+  },
+};
+
+const MECHANICAL_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · ENGINE OFF AND PARTS COOLED',
+    hi: 'रुकें · इंजन बंद और हिस्से ठंडे',
+    te: 'ఆగండి · ఇంజన్ ఆఫ్, భాగాలు చల్లబడ్డాయి',
+  },
+  body: {
+    en: 'Switch off the engine, take the key out, chock the wheels and support the vehicle on a stand. Let hot parts cool before opening any cap or line, and never work under a vehicle held only by a jack.',
+    hi: 'इंजन बंद करें, चाबी निकालें, पहियों में चॉक लगाएँ और वाहन स्टैंड पर टिकाएँ। गरम हिस्से खोलने से पहले ठंडे होने दें, सिर्फ़ जैक पर टिके वाहन के नीचे कभी काम न करें।',
+    te: 'ఇంజన్ ఆఫ్ చేసి కీ తీసేయండి, చక్రాలకు బ్లాక్ పెట్టి వాహనాన్ని స్టాండ్‌పై నిలబెట్టండి. వేడి భాగాలు తెరవడానికి ముందు చల్లారనివ్వండి; జాక్ మీద మాత్రమే ఉన్న వాహనం కింద ఎప్పుడూ పని చేయకండి.',
+  },
+  confirm: {
+    en: 'Engine is off, key is out, wheels are chocked and the vehicle is on a stand',
+    hi: 'इंजन बंद, चाबी बाहर, पहिये चॉक पर, वाहन स्टैंड पर',
+    te: 'ఇంజన్ ఆఫ్, కీ బయట, చక్రాలకు బ్లాక్, వాహనం స్టాండ్‌పై ఉంది',
+  },
+};
+
+const RESCUE_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · GET PEOPLE OUT FIRST',
+    hi: 'रुकें · पहले लोगों को बाहर निकालें',
+    te: 'ఆగండి · ముందు ప్రజలను బయటకు తీసుకెళ్లండి',
+  },
+  body: {
+    en: 'Move everyone out of the room and away from the panel, cylinder or machine. Do not touch any switch, do not use a phone near a gas leak, and keep children back. Repair only after the fire, gas or shock source is made safe by a professional.',
+    hi: 'सबको कमरे से बाहर और पैनल, सिलेंडर या मशीन से दूर ले जाएँ। कोई स्विच न छुएँ, गैस लीक के पास फ़ोन न चलाएँ, बच्चों को पीछे रखें। आग, गैस या झटके का स्रोत विशेषज्ञ द्वारा सुरक्षित होने के बाद ही मरम्मत करें।',
+    te: 'అందరినీ గది నుంచి బయటకు, ప్యానెల్, సిలిండర్ లేదా మెషిన్‌కు దూరంగా తీసుకెళ్లండి. ఏ స్విచ్ తాకకండి, గ్యాస్ లీక్ దగ్గర ఫోన్ వాడకండి, పిల్లలను దూరంగా ఉంచండి. మంట, గ్యాస్ లేదా షాక్ మూలాన్ని నిపుణుడు సురక్షితం చేసిన తర్వాతే మరమ్మతు చేయండి.',
+  },
+  confirm: {
+    en: 'Everyone is out, nobody is touching anything, and help is being called',
+    hi: 'सब बाहर हैं, कोई कुछ नहीं छू रहा, और मदद बुलाई जा रही है',
+    te: 'అందరూ బయట ఉన్నారు, ఎవరూ ఏదీ తాకడం లేదు, సహాయం పిలుస్తున్నాం',
+  },
+};
+
+const GENERIC_GATE: SafetyGate = {
+  title: {
+    en: 'STOP · ISOLATE BEFORE YOU TOUCH',
+    hi: 'रुकें · छूने से पहले ऊर्जा बंद करें',
+    te: 'ఆగండి · తాకే ముందు శక్తిని ఆపండి',
+  },
+  body: {
+    en: 'Before any repair: cut the power at the main breaker, close the gas or water valve, or switch off the engine and remove the negative battery cable. Prove it dead, then work.',
+    hi: 'किसी भी मरम्मत से पहले: मुख्य ब्रेकर से बिजली काटें, गैस या पानी का वाल्व बंद करें, या इंजन बंद कर नेगेटिव बैटरी केबल हटाएँ। डेड साबित करें, फिर काम करें।',
+    te: 'ఏ మరమ్మతుకూ ముందు: మెయిన్ బ్రేకర్‌లో కరెంట్ ఆపండి, గ్యాస్ లేదా నీటి వాల్వ్ మూయండి, లేదా ఇంజన్ ఆఫ్ చేసి నెగటివ్ బ్యాటరీ కేబుల్ తీసేయండి. డెడ్ అని నిరూపించి, తర్వాత పని చేయండి.',
+  },
+  confirm: {
+    en: 'Energy source is isolated and proved dead',
+    hi: 'ऊर्जा स्रोत बंद है और डेड साबित हुआ',
+    te: 'శక్తి వనరు ఆపేశాను, డెడ్ అని నిరూపించాను',
+  },
+};
+
+const SCAN_SAFETY: Record<Trade, SafetyInfo> = {
+  electrician: {
+    gate: ELECTRICAL_GATE,
+    tools: {
+      en: ['Insulated screwdriver set', 'Two-pole voltage tester or multimeter', 'Wire stripper and crimping tool', 'Insulation tape and correct-rating lugs'],
+      hi: ['इंसुलेटेड पेचकस सेट', 'टू-पोल टेस्टर या मल्टीमीटर', 'वायर स्ट्रिपर व क्रिम्पिंग टूल', 'इंसुलेशन टेप व सही रेटिंग के लग'],
+      te: ['ఇన్సులేటెడ్ స్క్రూడ్రైవర్ సెట్', 'టూ-పోల్ టెస్టర్ లేదా మల్టీమీటర్', 'వైర్ స్ట్రిప్పర్, క్రింపింగ్ టూల్', 'ఇన్సులేషన్ టేప్, సరైన రేటింగ్ లగ్స్'],
+    },
+    ppe: {
+      en: ['Dry insulated gloves', 'Safety glasses', 'Rubber-soled shoes', 'Non-conductive helmet on site'],
+      hi: ['सूखे इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'रबर तले के जूते', 'साइट पर नॉन-कंडक्टिव हेलमेट'],
+      te: ['పొడి ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'రబ్బర్ అడుగుల చెప్పులు', 'సైట్‌లో నాన్-కండక్టివ్ హెల్మెట్'],
+    },
+    escalate: {
+      en: 'If you find burning inside the wall, a melted busbar, or the breaker trips again with nothing plugged in, stop and call a licensed electrician.',
+      hi: 'दीवार के अंदर जलन, पिघली बसबार, या कुछ भी न लगा होने पर भी ब्रेकर ट्रिप हो तो रुकें और लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'గోడలోపల కాలడం, కరిగిన బస్‌బార్, లేదా ఏమీ ప్లగ్ చేయకుండానే బ్రేకర్ మళ్లీ ట్రిప్ అయితే ఆగి లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  plumber: {
+    gate: WATER_GATE,
+    tools: {
+      en: ['Pipe wrench and adjustable spanner', 'PTFE tape and joint compound', 'Spare gasket / O-ring set', 'Bucket and dry cloth'],
+      hi: ['पाइप रिंच व एडजस्टेबल पाना', 'PTFE टेप व जॉइंट कंपाउंड', 'स्पेयर गैस्केट / O-रिंग सेट', 'बाल्टी व सूखा कपड़ा'],
+      te: ['పైప్ రెంచ్, అడ్జస్టబుల్ స్పానర్', 'PTFE టేప్, జాయింట్ కాంపౌండ్', 'స్పేర్ గ్యాస్కెట్ / O-రింగ్ సెట్', 'బకెట్, పొడి గుడ్డ'],
+    },
+    ppe: {
+      en: ['Grip gloves', 'Safety glasses', 'Non-slip shoes'],
+      hi: ['ग्रिप दस्ताने', 'सेफ़्टी चश्मा', 'नॉन-स्लिप जूते'],
+      te: ['గ్రిప్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'జారని చెప్పులు'],
+    },
+    escalate: {
+      en: 'If you smell gas at any joint, stop the water work, close the gas valve, ventilate and call the gas company. For water reaching wiring, call a licensed electrician.',
+      hi: 'किसी जोड़ पर गैस की गंध आए तो पानी का काम रोकें, गैस वाल्व बंद करें, हवा करें और गैस कंपनी को बुलाएँ। पानी तारों तक पहुँचे तो लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'ఏ జాయింట్ వద్దనైనా గ్యాస్ వాసన వస్తే నీటి పని ఆపి, గ్యాస్ వాల్వ్ మూసి, గాలి చొరబెట్టి గ్యాస్ కంపెనీకి చెప్పండి. నీరు వైరింగ్‌కు చేరితే లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  mechanic: {
+    gate: BATTERY_GATE,
+    tools: {
+      en: ['Insulated spanner set', 'Battery terminal brush', 'Baking soda solution and water', 'Torch and torque wrench'],
+      hi: ['इंसुलेटेड पाना सेट', 'बैटरी टर्मिनल ब्रश', 'बेकिंग सोडा घोल व पानी', 'टॉर्च व टॉर्क रिंच'],
+      te: ['ఇన్సులేటెడ్ స్పానర్ సెట్', 'బ్యాటరీ టర్మినల్ బ్రష్', 'బేకింగ్ సోడా ద్రావణం, నీరు', 'టార్చ్, టార్క్ రెంచ్'],
+    },
+    ppe: {
+      en: ['Acid-resistant gloves', 'Safety glasses or face shield', 'Closed shoes', 'No rings, watch or chain'],
+      hi: ['एसिड-रोधी दस्ताने', 'सेफ़्टी चश्मा या फेस शील्ड', 'बंद जूते', 'अंगूठी, घड़ी या चेन नहीं'],
+      te: ['యాసిడ్ నిరోధక చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు లేదా ఫేస్ షీల్డ్', 'మూసి చెప్పులు', 'ఉంగరాలు, గడియారం, చైన్ వద్దు'],
+    },
+    escalate: {
+      en: 'If the battery is hot, swollen or smells of rotten eggs, do not jump-start it. Call a licensed auto electrician.',
+      hi: 'बैटरी गरम, फूली हुई या सड़े अंडे जैसी गंध दे तो जंप-स्टार्ट न करें। लाइसेंस्ड ऑटो इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'బ్యాటరీ వేడిగా, వాపుగా లేదా కుళ్లిన గుడ్డు వాసన వస్తే జంప్ స్టార్ట్ చేయకండి. లైసెన్స్ ఉన్న ఆటో ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  all: {
+    gate: GENERIC_GATE,
+    tools: {
+      en: ['Insulated screwdriver set', 'Voltage tester', 'Adjustable spanner', 'Torch'],
+      hi: ['इंसुलेटेड पेचकस सेट', 'वोल्टेज टेस्टर', 'एडजस्टेबल पाना', 'टॉर्च'],
+      te: ['ఇన్సులేటెడ్ స్క్రూడ్రైవర్ సెట్', 'వోల్టేజ్ టెస్టర్', 'అడ్జస్టబుల్ స్పానర్', 'టార్చ్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Closed non-slip shoes'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'बंद नॉन-स्लिप जूते'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'మూసి జారని చెప్పులు'],
+    },
+  },
+};
+
+export const SAFETY_INFO: Record<string, SafetyInfo> = {
+  emergency: {
+    gate: RESCUE_GATE,
+    tools: {
+      en: ['None. Do not pick up tools.', 'Torch', 'Phone kept outside the gas area'],
+      hi: ['कोई औज़ार नहीं उठाना।', 'टॉर्च', 'फ़ोन गैस वाली जगह से बाहर रखें'],
+      te: ['ఏ సాధనం తీసుకోకండి.', 'టార్చ్', 'ఫోన్ గ్యాస్ ప్రాంతానికి బయట ఉంచండి'],
+    },
+    ppe: {
+      en: ['Shoes on, stay back', 'No loose metal', 'Nothing else — distance is your protection'],
+      hi: ['जूते पहने रहें, दूर रहें', 'कोई ढीली धातु नहीं', 'और कुछ नहीं — दूरी ही सुरक्षा है'],
+      te: ['చెప్పులు పెట్టుకుని దూరంగా ఉండండి', 'లోహ వస్తువులు వద్దు', 'మిగతావి ఏమీ లేదు — దూరమే మీ రక్షణ'],
+    },
+    escalate: {
+      en: 'Call 112 in India. For gas call the gas company emergency line, for fire call 101. Do not re-enter until a professional says it is safe.',
+      hi: 'भारत में 112 पर कॉल करें। गैस के लिए गैस कंपनी की इमरजेंसी लाइन, आग के लिए 101। विशेषज्ञ के सुरक्षित कहने तक वापस न जाएँ।',
+      te: 'భారత్‌లో 112కు కాల్ చేయండి. గ్యాస్‌కు గ్యాస్ కంపెనీ ఎమర్జెన్సీ లైన్, మంటకు 101. నిపుణుడు సురక్షితం అని చెప్పేదాకా తిరిగి వెళ్లకండి.',
+    },
+  },
+  spark: {
+    gate: ELECTRICAL_GATE,
+    tools: {
+      en: ['Insulated screwdriver', 'Two-pole voltage tester', 'Wire stripper and crimper', 'Correct-rating switch or socket, ISI marked'],
+      hi: ['इंसुलेटेड पेचकस', 'टू-पोल वोल्टेज टेस्टर', 'वायर स्ट्रिपर व क्रिम्पर', 'सही रेटिंग का ISI स्विच या सॉकेट'],
+      te: ['ఇన్సులేటెడ్ స్క్రూడ్రైవర్', 'టూ-పోల్ వోల్టేజ్ టెస్టర్', 'వైర్ స్ట్రిప్పర్, క్రింపర్', 'సరైన రేటింగ్ ISI స్విచ్ లేదా సాకెట్'],
+    },
+    ppe: {
+      en: ['Dry insulated gloves', 'Safety glasses', 'Rubber-soled shoes'],
+      hi: ['सूखे इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'रबर तले के जूते'],
+      te: ['పొడి ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'రబ్బర్ అడుగుల చెప్పులు'],
+    },
+    escalate: {
+      en: 'If the copper is blackened deeper than the terminal, or the same MCB trips again after a correct repair, call a licensed electrician.',
+      hi: 'तांबा टर्मिनल से आगे तक काला है, या सही मरम्मत के बाद वही MCB फिर ट्रिप होता है, तो लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'రాగి టర్మినల్ కంటే లోపలికి కాలి ఉంటే, లేదా సరైన మరమ్మతు తర్వాతా అదే MCB ట్రిప్ అయితే లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  mcb: {
+    gate: ELECTRICAL_GATE,
+    tools: {
+      en: ['Clamp meter or multimeter', 'Insulated screwdriver', 'Correct-rating MCB', 'Torch'],
+      hi: ['क्लैंप मीटर या मल्टीमीटर', 'इंसुलेटेड पेचकस', 'सही रेटिंग का MCB', 'टॉर्च'],
+      te: ['క్లాంప్ మీటర్ లేదా మల్టీమీటర్', 'ఇన్సులేటెడ్ స్క్రూడ్రైవర్', 'సరైన రేటింగ్ MCB', 'టార్చ్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Rubber-soled shoes'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'रबर तले के जूते'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'రబ్బర్ అడుగుల చెప్పులు'],
+    },
+    escalate: {
+      en: 'If it trips with nothing plugged in, if the RCCB trips, or if the breaker is warm to touch, stop and call a licensed electrician.',
+      hi: 'कुछ भी न लगा होने पर ट्रिप हो, RCCB ट्रिप हो, या ब्रेकर छूने पर गरम लगे, तो रुकें और लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'ఏమీ ప్లగ్ చేయకుండానే ట్రిప్ అయితే, RCCB ట్రిప్ అయితే, లేదా బ్రేకర్ తాకితే వేడిగా ఉంటే ఆగి లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  earthing: {
+    gate: ELECTRICAL_GATE,
+    tools: {
+      en: ['Multimeter with AC volts', 'Earth resistance tester', 'Insulated screwdriver', 'New earth wire and lugs'],
+      hi: ['AC वोल्ट वाला मल्टीमीटर', 'अर्थ रेजिस्टेंस टेस्टर', 'इंसुलेटेड पेचकस', 'नया अर्थ तार व लग'],
+      te: ['AC వోల్ట్ మల్టీమీటర్', 'ఎర్త్ రెసిస్టెన్స్ టెస్టర్', 'ఇన్సులేటెడ్ స్క్రూడ్రైవర్', 'కొత్త ఎర్త్ తీగ, లగ్స్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Rubber mat or dry wooden platform'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'रबर मैट या सूखा लकड़ी प्लेटफ़ॉर्म'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'రబ్బర్ మ్యాట్ లేదా పొడి కలప వేదిక'],
+    },
+    escalate: {
+      en: 'If earth resistance is high, the earth pit is dry or broken, or anyone felt a shock, do not use that point. Call a licensed electrician.',
+      hi: 'अर्थ प्रतिरोध ज़्यादा हो, अर्थ पिट सूखी या टूटी हो, या किसी को झटका लगा हो, तो उस पॉइंट का उपयोग न करें। लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'ఎర్త్ రెసిస్టెన్స్ ఎక్కువగా ఉంటే, ఎర్త్ పిట్ పొడిగా లేదా పగిలి ఉంటే, లేదా ఎవరికైనా షాక్ తగిలితే ఆ పాయింట్ వాడకండి. లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  gas: {
+    gate: GAS_GATE,
+    tools: {
+      en: ['Soap water in a spray bottle', 'Adjustable spanner', 'New rubber hose and clamps', 'Gas leak detector (if available)'],
+      hi: ['स्प्रे बोतल में साबुन पानी', 'एडजस्टेबल पाना', 'नई रबर होज़ व क्लैंप', 'गैस लीक डिटेक्टर (अगर हो)'],
+      te: ['స్ప్రే బాటిల్‌లో సబ్బు నీరు', 'అడ్జస్టబుల్ స్పానర్', 'కొత్త రబ్బర్ హోస్, క్లాంప్‌లు', 'గ్యాస్ లీక్ డిటెక్టర్ (ఉంటే)'],
+    },
+    ppe: {
+      en: ['No flame or spark source', 'Safety glasses', 'Grip gloves', 'Shoes with rubber sole'],
+      hi: ['आग या चिंगारी का स्रोत नहीं', 'सेफ़्टी चश्मा', 'ग्रिप दस्ताने', 'रबर तले के जूते'],
+      te: ['మంట లేదా స్పార్క్ లేదు', 'సేఫ్టీ కళ్లద్దాలు', 'గ్రిప్ చేతి తొడుగులు', 'రబ్బర్ అడుగుల చెప్పులు'],
+    },
+    escalate: {
+      en: 'If the smell continues after the valve is closed, or you hear hissing, leave the building and call the gas company emergency line and 112.',
+      hi: 'वाल्व बंद करने के बाद भी गंध रहे या फुफकार सुनाई दे, तो इमारत छोड़कर गैस कंपनी की इमरजेंसी लाइन और 112 पर कॉल करें।',
+      te: 'వాల్వ్ మూసిన తర్వాతా వాసన ఉంటే లేదా చిరుగు శబ్దం వస్తే భవనం విడిచి గ్యాస్ కంపెనీ ఎమర్జెన్సీ లైన్, 112కు కాల్ చేయండి.',
+    },
+  },
+  water: {
+    gate: WATER_GATE,
+    tools: {
+      en: ['Pipe wrench and adjustable spanner', 'PTFE tape', 'New gasket or O-ring', 'Bucket and dry cloth'],
+      hi: ['पाइप रिंच व एडजस्टेबल पाना', 'PTFE टेप', 'नई गैस्केट या O-रिंग', 'बाल्टी व सूखा कपड़ा'],
+      te: ['పైప్ రెంచ్, అడ్జస్టబుల్ స్పానర్', 'PTFE టేప్', 'కొత్త గ్యాస్కెట్ లేదా O-రింగ్', 'బకెట్, పొడి గుడ్డ'],
+    },
+    ppe: {
+      en: ['Grip gloves', 'Safety glasses', 'Non-slip shoes'],
+      hi: ['ग्रिप दस्ताने', 'सेफ़्टी चश्मा', 'नॉन-स्लिप जूते'],
+      te: ['గ్రిప్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'జారని చెప్పులు'],
+    },
+    escalate: {
+      en: 'If water is reaching a socket, switchboard or ceiling wiring, switch off that MCB and call a licensed electrician along with the plumber.',
+      hi: 'पानी सॉकेट, स्विचबोर्ड या छत की वायरिंग तक पहुँच रहा हो, तो वह MCB बंद करें और प्लंबर के साथ लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'నీరు సాకెట్, స్విచ్‌బోర్డ్ లేదా సీలింగ్ వైరింగ్‌కు చేరుతుంటే ఆ MCB ఆఫ్ చేసి, ప్లంబర్‌తో పాటు లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  battery: {
+    gate: BATTERY_GATE,
+    tools: {
+      en: ['Insulated spanner set', 'Terminal brush', 'Baking soda solution and water', 'Petroleum jelly and new clamp'],
+      hi: ['इंसुलेटेड पाना सेट', 'टर्मिनल ब्रश', 'बेकिंग सोडा घोल व पानी', 'पेट्रोलियम जेली व नया क्लैंप'],
+      te: ['ఇన్సులేటెడ్ స్పానర్ సెట్', 'టర్మినల్ బ్రష్', 'బేకింగ్ సోడా ద్రావణం, నీరు', 'పెట్రోలియం జెల్లీ, కొత్త క్లాంప్'],
+    },
+    ppe: {
+      en: ['Acid-resistant gloves', 'Safety glasses or face shield', 'Closed shoes', 'No rings or metal watch'],
+      hi: ['एसिड-रोधी दस्ताने', 'सेफ़्टी चश्मा या फेस शील्ड', 'बंद जूते', 'अंगूठी या धातु घड़ी नहीं'],
+      te: ['యాసిడ్ నిరోధక చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు లేదా ఫేస్ షీల్డ్', 'మూసి చెప్పులు', 'ఉంగరాలు, లోహ గడియారం వద్దు'],
+    },
+    escalate: {
+      en: 'If the battery is hot, swollen or leaking, or the acid touches your skin, wash with water and call a licensed auto electrician or doctor.',
+      hi: 'बैटरी गरम, फूली या लीक हो रही हो, या तेज़ाब त्वचा पर लगे तो पानी से धोएँ और लाइसेंस्ड ऑटो इलेक्ट्रीशियन या डॉक्टर को बुलाएँ।',
+      te: 'బ్యాటరీ వేడిగా, వాపుగా లేదా లీక్ అవుతుంటే, లేదా యాసిడ్ చర్మానికి తగిలితే నీటితో కడిగి లైసెన్స్ ఉన్న ఆటో ఎలక్ట్రీషియన్ లేదా డాక్టర్‌ను కలవండి.',
+    },
+  },
+  brake: {
+    gate: MECHANICAL_GATE,
+    tools: {
+      en: ['Torque wrench', 'Jack and axle stands', 'Brake fluid / engine oil to spec', 'Clean rags and gloves'],
+      hi: ['टॉर्क रिंच', 'जैक व एक्सल स्टैंड', 'मैनुअल के अनुसार ब्रेक फ्लूइड / इंजन ऑयल', 'साफ़ कपड़ा व दस्ताने'],
+      te: ['టార్క్ రెంచ్', 'జాక్, యాక్సిల్ స్టాండ్‌లు', 'మాన్యువల్ ప్రకారం బ్రేక్ ఫ్లూయిడ్ / ఇంజన్ ఆయిల్', 'శుభ్రమైన గుడ్డ, చేతి తొడుగులు'],
+    },
+    ppe: {
+      en: ['Grip gloves', 'Safety glasses', 'Closed shoes', 'Never work under a jack alone'],
+      hi: ['ग्रिप दस्ताने', 'सेफ़्टी चश्मा', 'बंद जूते', 'सिर्फ़ जैक के नीचे कभी काम न करें'],
+      te: ['గ్రిప్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'మూసి చెప్పులు', 'జాక్ మీద మాత్రమే ఉన్న వాహనం కింద పని చేయకండి'],
+    },
+    escalate: {
+      en: 'If the brake pedal feels soft, the disc is deeply scored, fluid is leaking, or the engine overheats again, do not drive. Call a licensed mechanic.',
+      hi: 'ब्रेक पैडल नरम लगे, डिस्क गहरी खरोंची हो, फ्लूइड लीक हो, या इंजन फिर गरम हो जाए, तो गाड़ी न चलाएँ। लाइसेंस्ड मैकेनिक को बुलाएँ।',
+      te: 'బ్రేక్ పెడల్ మెత్తగా ఉంటే, డిస్క్ లోతుగా గీరుకుపోయి ఉంటే, ఫ్లూయిడ్ లీక్ అవుతుంటే, లేదా ఇంజన్ మళ్లీ వేడెక్కితే వాహనం నడపకండి. లైసెన్స్ ఉన్న మెకానిక్‌ను పిలవండి.',
+    },
+  },
+  tester: {
+    gate: ELECTRICAL_GATE,
+    tools: {
+      en: ['Proved two-pole tester', 'Multimeter', 'Spare batteries for the tester', 'Known live point for proving'],
+      hi: ['जाँचा हुआ टू-पोल टेस्टर', 'मल्टीमीटर', 'टेस्टर के लिए अतिरिक्त बैटरी', 'जाँच के लिए पक्का लाइव पॉइंट'],
+      te: ['నిరూపించిన టూ-పోల్ టెస్టర్', 'మల్టీమీటర్', 'టెస్టర్ కోసం స్పేర్ బ్యాటరీలు', 'నిరూపణకు లైవ్ పాయింట్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Dry insulated footwear'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'सूखे इंसुलेटेड जूते'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'పొడి ఇన్సులేటెడ్ చెప్పులు'],
+    },
+    escalate: {
+      en: 'If you cannot prove the tester on a known live point, stop. Use a known-good meter or call a licensed electrician.',
+      hi: 'पक्के लाइव पॉइंट पर टेस्टर साबित न हो तो रुकें। अच्छा मीटर लें या लाइसेंस्ड इलेक्ट्रीशियन को बुलाएँ।',
+      te: 'లైవ్ పాయింట్‌పై టెస్టర్ నిరూపించలేకపోతే ఆగండి. మంచి మీటర్ వాడండి లేదా లైసెన్స్ ఉన్న ఎలక్ట్రీషియన్‌ను పిలవండి.',
+    },
+  },
+  greeting: {
+    gate: GENERIC_GATE,
+    tools: {
+      en: ['Insulated screwdriver set', 'Voltage tester', 'Adjustable spanner', 'Torch'],
+      hi: ['इंसुलेटेड पेचकस सेट', 'वोल्टेज टेस्टर', 'एडजस्टेबल पाना', 'टॉर्च'],
+      te: ['ఇన్సులేటెడ్ స్క్రూడ్రైవర్ సెట్', 'వోల్టేజ్ టెస్టర్', 'అడ్జస్టబుల్ స్పానర్', 'టార్చ్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Closed non-slip shoes'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'बंद नॉन-स्लिप जूते'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'మూసి జారని చెప్పులు'],
+    },
+  },
+  fallback: {
+    gate: GENERIC_GATE,
+    tools: {
+      en: ['Insulated screwdriver set', 'Voltage tester', 'Adjustable spanner', 'Torch'],
+      hi: ['इंसुलेटेड पेचकस सेट', 'वोल्टेज टेस्टर', 'एडजस्टेबल पाना', 'टॉर्च'],
+      te: ['ఇన్సులేటెడ్ స్క్రూడ్రైవర్ సెట్', 'వోల్టేజ్ టెస్టర్', 'అడ్జస్టబుల్ స్పానర్', 'టార్చ్'],
+    },
+    ppe: {
+      en: ['Insulated gloves', 'Safety glasses', 'Closed non-slip shoes'],
+      hi: ['इंसुलेटेड दस्ताने', 'सेफ़्टी चश्मा', 'बंद नॉन-स्लिप जूते'],
+      te: ['ఇన్సులేటెడ్ చేతి తొడుగులు', 'సేఫ్టీ కళ్లద్దాలు', 'మూసి జారని చెప్పులు'],
+    },
+  },
+};

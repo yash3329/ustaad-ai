@@ -11,7 +11,7 @@ interface Props {
 export const Editorial: React.FC<Props> = ({ language, onMeet }) => (
   <section className="editorial" id="about">
     <div className="container editorial-grid">
-      <div className="editorial-copy">
+      <div className="editorial-copy" data-reveal>
         <div className="eyebrow">{t('editorialEyebrow', language)}</div>
         <h2 className="h-lg">{t('editorialTitle', language)}</h2>
         <p className="lead">{t('editorialBody', language)}</p>
@@ -19,7 +19,7 @@ export const Editorial: React.FC<Props> = ({ language, onMeet }) => (
           {t('editorialLink', language)} <ArrowRight size={15} strokeWidth={1.5} />
         </button>
       </div>
-      <div className="editorial-meta">
+      <div className="editorial-meta" data-reveal>
         <div className="editorial-stats">
           <div>
             <div className="stat-num">03</div>

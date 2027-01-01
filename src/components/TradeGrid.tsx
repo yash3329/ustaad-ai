@@ -19,7 +19,7 @@ const ITEMS: { id: Trade; index: string; Icon: typeof Zap; noteKey: string }[] =
 export const TradeGrid: React.FC<Props> = ({ language, trade, onSelect }) => (
   <section className="section-tight" id="trades">
     <div className="container">
-      <div className="grid-heading">
+      <div className="grid-heading reveal-rule" data-reveal>
         <h2 className="h-lg">{t('tradesTitle', language)}</h2>
         <span className="eyebrow">{t('tradesNote', language)}</span>
       </div>
@@ -29,6 +29,7 @@ export const TradeGrid: React.FC<Props> = ({ language, trade, onSelect }) => (
             key={id}
             type="button"
             className="card-tile"
+            data-reveal
             aria-pressed={trade === id}
             onClick={() => onSelect(id)}
           >

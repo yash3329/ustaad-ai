@@ -29,7 +29,7 @@ export const Footer: React.FC<Props> = ({
     <footer className="site-footer">
       <div className="container">
         <div className="footer-cols">
-          <div className="footer-col">
+          <div className="footer-col" data-reveal>
             <h4>{t('footerProduct', language)}</h4>
             <ul>
               <li><button type="button" onClick={onOpenCamera}>{t('navScanner', language)}</button></li>
@@ -39,7 +39,7 @@ export const Footer: React.FC<Props> = ({
               <li><button type="button" onClick={() => onOpenModal('about')}>{t('navAbout', language)}</button></li>
             </ul>
           </div>
-          <div className="footer-col">
+          <div className="footer-col" data-reveal>
             <h4>{t('footerTrades', language)}</h4>
             <ul>
               {(['electrician', 'plumber', 'mechanic', 'all'] as Trade[]).map((tr) => (
@@ -51,7 +51,7 @@ export const Footer: React.FC<Props> = ({
               ))}
             </ul>
           </div>
-          <div className="footer-col">
+          <div className="footer-col" data-reveal>
             <h4>{t('footerLanguage', language)}</h4>
             <ul>
               {(['en', 'hi', 'te'] as Language[]).map((lang) => (
@@ -63,7 +63,7 @@ export const Footer: React.FC<Props> = ({
               ))}
             </ul>
           </div>
-          <div className="footer-col">
+          <div className="footer-col" data-reveal>
             <h4>{t('footerSupport', language)}</h4>
             <ul>
               <li><button type="button" onClick={() => onOpenModal('safety')}>{t('footerSafetyRules', language)}</button></li>
