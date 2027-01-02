@@ -365,7 +365,11 @@ export const VoiceAgent: React.FC<Props> = ({
       const config = loadAiConfig();
       setAiConfig(config);
 
-      if (isAiReady(config)) {
+      // No network: go straight to the on-device rules instead of waiting on
+      // requests that cannot succeed.
+      const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+
+      if (online && isAiReady(config)) {
         try {
           const history = turns.slice(-6).map((turn) => ({
             role: (turn.role === 'you' ? 'user' : 'assistant') as 'user' | 'assistant',

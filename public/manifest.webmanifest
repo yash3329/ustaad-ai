@@ -1,0 +1,24 @@
+{
+  "name": "Ustaad AI — Safety copilot",
+  "short_name": "Ustaad",
+  "description": "Voice and vision safety copilot for Indian electricians, plumbers and mechanics. English, Hindi and Telugu. Works offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#040404",
+  "theme_color": "#040404",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities", "education"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ask Ustaad", "short_name": "Ask", "url": "./?open=voice", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scan a hazard", "short_name": "Scan", "url": "./?open=scan", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] }
+  ]
+}

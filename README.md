@@ -152,6 +152,25 @@ Only `transform` and `opacity` change, so a 4 GB phone still holds 60 fps, and t
 
 ---
 
+## Put it on your home screen (works with no internet)
+
+Ustaad is a real installable app now.
+
+1. Open the site on your phone.
+2. Tap **Install app** in the black strip at the top (on iPhone: **Share → Add to Home Screen**).
+3. It opens full-screen with no browser bars, has its own icon, and keeps working **with aeroplane mode on**.
+
+What the app does on its own:
+
+- The whole page, the fonts and every on-device rule are stored on the phone after the first visit.
+- No internet? You get the small amber strip **"Offline · answers come from this phone"** and Ustaad answers from the built-in rules instead of waiting for the network.
+- When you deploy a new version, the strip turns into **"New version ready → Reload"** — one tap and the phone has the new files.
+- Long-press the home-screen icon for shortcuts: **Ask** (opens the voice panel) and **Scan** (opens the camera).
+
+Nothing to sign up for, still zero API keys.
+
+---
+
 ## It answers anything, like an online AI — no key needed
 
 You do not need a key, an account or any setup. Ustaad already answers **any** question online — general knowledge, wiring doubts, "which wire for a 2-ton AC", anything you type or speak.

@@ -15,6 +15,18 @@ import { DemoGrid } from './components/DemoGrid';
 import { ScannerSection, ScannerHandle } from './components/ScannerSection';
 import { AssistantSection } from './components/AssistantSection';
 import { VoiceAgent } from './components/VoiceAgent';
+import { PwaBar } from './components/PwaBar';
+import {
+  applyUpdate,
+  canPromptInstall,
+  dismissInstall,
+  installDismissed,
+  isIos,
+  isStandalone,
+  promptInstall,
+  registerServiceWorker,
+  watchInstall,
+} from './utils/pwa';
 import { MailingList } from './components/MailingList';
 import { Footer } from './components/Footer';
 
@@ -48,6 +60,10 @@ export default function App() {
   const [speaking, setSpeaking] = useState(false);
   const [modal, setModal] = useState<ModalKey | null>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [offline, setOffline] = useState(() => (typeof navigator === 'undefined' ? false : !navigator.onLine));
+  const [canInstall, setCanInstall] = useState(false);
+  const [updateReady, setUpdateReady] = useState(false);
+  const [installHidden, setInstallHidden] = useState(() => installDismissed());
 
   const scannerRef = useRef<ScannerHandle | null>(null);
 
@@ -64,6 +80,56 @@ export default function App() {
   // Optional site-wide AI key (build secret or ustaad-config.json).
   useEffect(() => {
     void initSiteAi();
+  }, []);
+
+  // Live network state: the phone panel answers from the on-device rules offline.
+  useEffect(() => {
+    const online = () => setOffline(false);
+    const gone = () => setOffline(true);
+    window.addEventListener('online', online);
+    window.addEventListener('offline', gone);
+    return () => {
+      window.removeEventListener('online', online);
+      window.removeEventListener('offline', gone);
+    };
+  }, []);
+
+  // Installable app: service worker, install prompt, update banner.
+  useEffect(() => {
+    registerServiceWorker(() => setUpdateReady(true));
+    const stop = watchInstall(() => setCanInstall(canPromptInstall()));
+    if (canPromptInstall()) setCanInstall(true);
+    return stop;
+  }, []);
+
+  // Home-screen shortcuts (?open=voice / ?open=scan).
+  useEffect(() => {
+    const open = new URLSearchParams(window.location.search).get('open');
+    if (open === 'voice') setVoiceOpen(true);
+    if (open === 'scan') window.setTimeout(() => scannerRef.current?.startCamera(), 400);
+  }, []);
+
+  useEffect(() => {
+    const done = () => {
+      setCanInstall(false);
+      setInstallHidden(true);
+    };
+    window.addEventListener('appinstalled', done);
+    return () => window.removeEventListener('appinstalled', done);
+  }, []);
+
+  const startInstall = useCallback(async () => {
+    const result = await promptInstall();
+    setCanInstall(canPromptInstall());
+    if (result !== 'accepted') {
+      dismissInstall();
+      setInstallHidden(true);
+    }
+  }, []);
+
+  const hideInstall = useCallback(() => {
+    dismissInstall();
+    setInstallHidden(true);
   }, []);
 
   const dismissNotice = () => {
@@ -98,6 +164,16 @@ export default function App() {
 
   return (
     <div className="site">
+      <PwaBar
+        language={language}
+        offline={offline}
+        canInstall={canInstall && !installHidden && !isStandalone()}
+        updateReady={updateReady}
+        iosHint={isIos() && !isStandalone() && !installHidden && !canInstall}
+        onInstall={() => void startInstall()}
+        onDismiss={hideInstall}
+        onReload={applyUpdate}
+      />
       {noticeVisible && <NoticeBar language={language} onDismiss={dismissNotice} />}
       <Header
         language={language}

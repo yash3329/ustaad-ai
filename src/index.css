@@ -2745,3 +2745,78 @@ video {
   cursor: pointer;
   text-transform: none;
 }
+
+/* ---------- installable app strip ---------- */
+.pwa-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  background: #040404;
+  color: #f4f4f4;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pwa-bar.is-offline {
+  background: var(--amber);
+  color: #040404;
+}
+.pwa-bar.is-install {
+  background: #040404;
+  color: #f4f4f4;
+}
+.pwa-bar-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+}
+.pwa-bar-text svg {
+  flex-shrink: 0;
+}
+.pwa-bar-action {
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pwa-bar-action:hover {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #040404;
+}
+@media (max-width: 560px) {
+  .pwa-bar {
+    padding: 6px 12px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    gap: 8px;
+  }
+  .pwa-bar-action {
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+}
+.pwa-bar-close {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pwa-bar-close:hover {
+  opacity: 1;
+}
