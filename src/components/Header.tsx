@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Camera, Menu, Mic, X } from 'lucide-react';
-import { LANGUAGE_NAME, t } from '../data/i18n';
+import { LANGUAGE_NAME, LANGUAGE_SHORT, t } from '../data/i18n';
 import { Language } from '../types';
 
 interface Props {
@@ -58,7 +58,10 @@ export const Header: React.FC<Props> = ({
                 aria-label={`Switch to ${LANGUAGE_NAME[lang]}`}
                 onClick={() => onLanguage(lang)}
               >
-                {LANGUAGE_NAME[lang]}
+                <span className="lang-wide">{LANGUAGE_NAME[lang]}</span>
+                <span className="lang-narrow" aria-hidden="true">
+                  {LANGUAGE_SHORT[lang]}
+                </span>
               </button>
             ))}
           </div>

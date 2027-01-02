@@ -84,6 +84,17 @@ Use the buttons in the top bar or inside the phone: **EN · हिंदी · �
 
 Everything changes at once — menus, buttons, the voice agent, workflow steps, scan results and chat answers. Even old replies change with you.
 
+### 7. A short welcome on the first visit
+The very first time someone opens the site, a **5-screen briefing** takes over the screen — black, dot-matrix, one thing at a time:
+
+1. **Hello** — pick your language (EN · हिंदी · తెలుగు) and the whole site follows you.
+2. **Voice** — tap the mic and see how a worker talks to it with greasy hands.
+3. **Protocol** — the four questions, exactly as they will always be answered.
+4. **Safety lock** — press and hold the lock for a second; it unlocks only while you hold it.
+5. **Ready** — open the phone, or add the app to your home screen.
+
+It can be skipped at any point, it is never shown twice, and the footer has a **Replay briefing** button whenever you want to see it again. Links that open the assistant or the camera directly (`?open=voice`, `?open=scan`, or a `#section` link) skip it.
+
 ---
 
 ## How to run it on your computer
@@ -128,6 +139,10 @@ src/index.css           Colors, fonts and layout
 src/components/         Header, hero, demos, scanner, chat, footer
 src/data/i18n.ts        English, Hindi and Telugu words
 src/components/VoiceAgent.tsx  The pop-up phone: mic, camera, live talk
+src/components/Intro.tsx       The 5-screen welcome shown on the first visit
+src/components/Glyph.tsx       Dot-matrix mark (the Nothing-style dots)
+src/components/Marquee.tsx     The moving safety ticker
+src/components/SpecTable.tsx   The plain "Technical specs" table
 src/data/presets.ts     The 3 one-tap demo cases
 src/data/workflows.ts   What / Where / How / Fix answers + safety gates
 src/utils/ai.ts         Online AI: free keyless relay + optional own key

@@ -2820,3 +2820,683 @@ video {
 .pwa-bar-close:hover {
   opacity: 1;
 }
+
+/* ==========================================================================
+   Dot-matrix glyph
+   ========================================================================== */
+.glyph {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap, 7px);
+}
+.glyph-row {
+  display: flex;
+  gap: var(--gap, 7px);
+}
+.glyph-dot {
+  width: var(--dot, 7px);
+  height: var(--dot, 7px);
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.1;
+}
+.glyph-dot.is-on {
+  opacity: 1;
+}
+.glyph-dot.tone-amber {
+  background: var(--amber);
+}
+.glyph-dot.tone-snow {
+  background: var(--snow);
+}
+.glyph-dot.tone-ink {
+  background: var(--ink);
+}
+.glyph.is-animated .glyph-dot.is-on {
+  animation: glyph-in 0.42s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   Ticker
+   ========================================================================== */
+.marquee {
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--snow);
+  border-block: 1px solid #1c1c1c;
+  padding: 12px 0;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-run 34s linear infinite;
+  will-change: transform;
+}
+.marquee-set {
+  display: flex;
+  align-items: center;
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 34px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #d8d8d8;
+}
+.marquee-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--amber);
+  border-radius: 1px;
+}
+@keyframes marquee-run {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Technical specs
+   ========================================================================== */
+.specs {
+  padding: 96px 0;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+.specs-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 10px 0 34px;
+  color: var(--ink);
+}
+.spec-rows {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.spec-row {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.spec-row dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.spec-row dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  .specs {
+    padding: 64px 0;
+  }
+  .spec-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* ==========================================================================
+   First-run briefing
+   ========================================================================== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  background: #040404;
+  color: #f4f4f4;
+  padding: 20px clamp(20px, 5vw, 64px) 24px;
+  animation: intro-in 0.28s var(--ease) both;
+  overflow-y: auto;
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.intro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.intro-brand {
+  color: #f4f4f4;
+}
+.intro-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.intro-counter {
+  color: var(--amber);
+}
+.intro-skip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+  border: 1px solid #262626;
+  border-radius: 3px;
+  padding: 6px 10px;
+}
+.intro-skip:hover {
+  color: #f4f4f4;
+  border-color: #4a4a4a;
+}
+.intro-body {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  padding: 34px 0;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  animation: intro-step-in 0.34s var(--ease) both;
+}
+@keyframes intro-step-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.intro-hello {
+  justify-items: start;
+}
+.intro-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 58px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin: 0;
+  max-width: 15ch;
+}
+.intro-sub {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #b4b4b4;
+}
+.intro-langs {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.intro-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 9px 14px;
+  border-radius: 3px;
+  border: 1px solid #2e2e2e;
+  color: #cfcfcf;
+  background: transparent;
+}
+.intro-lang[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #040404;
+}
+.intro-mic {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #040404;
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  transition: transform 0.18s var(--ease);
+}
+.intro-mic:active {
+  transform: scale(0.96);
+}
+.intro-mic-ring {
+  position: absolute;
+  inset: -10px;
+  border: 1px solid rgba(255, 199, 0, 0.4);
+  border-radius: 50%;
+  animation: intro-ring 2.4s ease-out infinite;
+}
+.intro-mic-ring.is-second {
+  animation-delay: 1.2s;
+}
+.intro-mic.is-heard .intro-mic-ring {
+  animation-play-state: paused;
+  opacity: 0;
+}
+@keyframes intro-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.intro-mic-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+  max-width: 40ch;
+  line-height: 1.6;
+}
+.intro-heard-line {
+  display: none;
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border-left: 2px solid var(--amber);
+  background: #0d0d0d;
+  max-width: 44ch;
+}
+.intro-heard-line.is-in {
+  display: flex;
+}
+.intro-heard-you {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+.intro-heard-line p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #eaeaea;
+}
+.intro-stages {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  width: min(480px, 100%);
+}
+.intro-stages li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #242424;
+  border-radius: 3px;
+  animation: intro-step-in 0.4s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.intro-stage-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+.intro-stage-label {
+  font-size: 14.5px;
+  color: #ededed;
+  flex: 1;
+}
+.intro-stage-lock {
+  color: #6f6f6f;
+}
+.intro-lock {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 3px;
+  border: 1px solid var(--amber);
+  background: transparent;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  user-select: none;
+  touch-action: none;
+}
+.intro-lock.is-held {
+  background: var(--amber);
+  color: #040404;
+}
+.intro-lock-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0.22;
+}
+.intro-lock.is-holding .intro-lock-fill {
+  transform: scaleX(1);
+  transition: transform 0.85s linear;
+}
+.intro-unlocked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  width: min(480px, 100%);
+  border: 1px solid #242424;
+  border-radius: 3px;
+  color: #ededed;
+  opacity: 0.32;
+  transition: opacity 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.intro-unlocked.is-in {
+  opacity: 1;
+  border-color: var(--amber);
+}
+.intro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.intro-chips span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
+  color: #d8d8d8;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.intro-explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+  border-bottom: 1px solid #3a3a3a;
+  padding-bottom: 3px;
+}
+.intro-explore:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #1f1f1f;
+}
+.intro-progress {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  max-width: 320px;
+}
+.intro-progress span {
+  height: 2px;
+  flex: 1;
+  background: #232323;
+  transition: background 0.3s var(--ease);
+}
+.intro-progress span.is-on {
+  background: var(--amber);
+}
+.intro-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 3px;
+  background: var(--amber);
+  color: #040404;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@media (max-width: 560px) {
+  .intro {
+    padding: 16px 18px 18px;
+  }
+  .intro-title {
+    font-size: clamp(26px, 8vw, 40px);
+    max-width: 18ch;
+  }
+  .intro-sub {
+    font-size: 13.5px;
+  }
+  .intro-body {
+    padding: 20px 0;
+  }
+  .intro-mic {
+    width: 76px;
+    height: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-body,
+  .intro-stages li,
+  .glyph.is-animated .glyph-dot.is-on,
+  .marquee-track,
+  .intro-mic-ring {
+    animation: none !important;
+  }
+  .intro-lock.is-holding .intro-lock-fill {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Field readiness — Indic scripts need real size and no tracking
+   Letter-spacing pulls Devanagari and Telugu apart (matras drift off their
+   consonants) and 10px is not readable at arm's length in a workshop.
+   ========================================================================== */
+html:is([lang='hi'], [lang='te']) :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, button, a, span, label, summary, strong, em, input, textarea, select) {
+  letter-spacing: 0.01em;
+}
+html:is([lang='hi'], [lang='te']) :is(.eyebrow, .mono-chip, .stat-label, .stage-caption, .hazard-box-label, .stage-tag, .field-label, .severity, .disclaimer, .msg-meta, .va-read, .va-wf-safety, .va-notice, .va-gate-locked, .va-lang, .lang-btn, .intro-lang, .intro-kicker, .intro-mic-label, .intro-skip, .intro-heard-you, .intro-explore, .intro-next, .intro-chips span, .intro-unlocked .intro-stage-label, .marquee-item, .spec-row dt, .footer-meta) {
+  font-size: max(13px, 1em);
+  letter-spacing: 0.01em;
+}
+
+/* Language chips: the words themselves are the label, so give them a script
+   font at chip size instead of 10px letter-spaced mono. */
+.lang-btn,
+.va-lang,
+.intro-lang {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  min-height: 30px;
+}
+.lang-btn {
+  padding: 6px 10px;
+}
+.va-lang {
+  padding: 6px 11px;
+  min-height: 32px;
+}
+
+/* Intro layout: header pinned, body scrolls, footer always reachable. */
+.intro {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.intro-body {
+  overflow-y: auto;
+  align-content: safe center;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.intro-hello .glyph {
+  margin-bottom: 14px;
+}
+.intro-stage-bar {
+  width: 18px;
+  height: 2px;
+  flex: none;
+  background: var(--amber);
+}
+.intro-stage-bar.is-locked {
+  background: #4a4a4a;
+}
+.intro-unlocked.is-in .intro-stage-bar {
+  background: var(--amber);
+}
+
+/* Short language labels on narrow phones so the header never overflows. */
+.lang-narrow {
+  display: none;
+}
+@media (max-width: 520px) {
+  .lang-wide {
+    display: none;
+  }
+  .lang-narrow {
+    display: inline;
+  }
+  .lang-btn {
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 30px;
+  }
+}
+
+/* Desktop hero: the dot-matrix mark becomes the second column, so the first
+   screen is not a lonely left column on a wide display. */
+.intro-hello .glyph {
+  margin-bottom: 26px;
+}
+@media (min-width: 900px) {
+  .intro-body-wide {
+    max-width: 1080px;
+  }
+  .intro-hello {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+    width: 100%;
+  }
+  .intro-hello .glyph {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin: 0;
+    /* the size comes from the component as an inline style */
+    --dot: 20px !important;
+    --gap: 20px !important;
+  }
+  .intro-hello .intro-title,
+  .intro-hello .intro-sub,
+  .intro-hello .intro-langs {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+/* Intro actions: the site's ink button would vanish on the dark briefing. */
+.intro .btn-primary {
+  min-height: 48px;
+  padding: 14px 22px;
+  background: var(--amber);
+  color: var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.intro .btn-primary:hover {
+  background: #ffd433;
+}
+.intro .btn-ghost {
+  color: #ededed;
+  border: 1px solid #3a3a3a;
+  border-radius: 3px;
+  min-height: 48px;
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.intro .btn-ghost:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}

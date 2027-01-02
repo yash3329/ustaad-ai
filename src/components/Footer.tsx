@@ -10,6 +10,7 @@ interface Props {
   onOpenDemos: () => void;
   onOpenAssistant: () => void;
   onOpenModal: (modal: 'privacy' | 'terms' | 'safety' | 'about') => void;
+  onReplayIntro: () => void;
 }
 
 export const Footer: React.FC<Props> = ({
@@ -20,6 +21,7 @@ export const Footer: React.FC<Props> = ({
   onOpenDemos,
   onOpenAssistant,
   onOpenModal,
+  onReplayIntro,
 }) => {
   const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -80,6 +82,7 @@ export const Footer: React.FC<Props> = ({
             <button type="button" onClick={() => go('scanner')}>Vision</button>
             <button type="button" onClick={() => go('assistant')}>Voice</button>
             <button type="button" onClick={() => onOpenModal('about')}>About</button>
+            <button type="button" onClick={onReplayIntro}>{t('introReplay', language)}</button>
           </div>
           <span className="eyebrow">STORE: INDIA · LANGUAGE: {LANGUAGE_NAME[language]} · NO API KEYS</span>
         </div>
