@@ -56,7 +56,13 @@ export default function App() {
     } catch { /* ignore */ }
     return 'en';
   });
-  const [trade, setTrade] = useState<Trade>('electrician');
+  const [trade, setTrade] = useState<Trade>(() => {
+    try {
+      const saved = localStorage.getItem('ustaad_trade');
+      if (saved === 'electrician' || saved === 'plumber' || saved === 'mechanic' || saved === 'all') return saved;
+    } catch { /* ignore */ }
+    return 'electrician';
+  });
   const [noticeVisible, setNoticeVisible] = useState(() => {
     try { return localStorage.getItem('ustaad_notice_dismissed') !== 'true'; } catch { return true; }
   });
@@ -86,6 +92,11 @@ export default function App() {
     document.documentElement.lang = language;
     try { localStorage.setItem('ustaad_language', language); } catch { /* ignore */ }
   }, [language]);
+
+  // The trade picked in the briefing is the trade the whole site opens in.
+  useEffect(() => {
+    try { localStorage.setItem('ustaad_trade', trade); } catch { /* ignore */ }
+  }, [trade]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -209,14 +220,17 @@ export default function App() {
       <main>
         <Hero
           language={language}
+          trade={trade}
+          onTrade={setTrade}
           onOpenScanner={openCamera}
           onOpenDemos={() => document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' })}
+          onRunPreset={runPreset}
         />
+        <DemoGrid language={language} trade={trade} onRunPreset={runPreset} />
         <Editorial language={language} onMeet={() => setModal('about')} />
-        <TradeGrid language={language} trade={trade} onSelect={setTrade} />
         <Campaign language={language} onOpenAssistant={openAssistant} />
         <Marquee language={language} />
-        <DemoGrid language={language} onRunPreset={runPreset} />
+        <TradeGrid language={language} trade={trade} onSelect={setTrade} />
         <ScannerSection
           ref={scannerRef}
           language={language}
@@ -252,6 +266,8 @@ export default function App() {
         <Intro
           language={language}
           onLanguage={setLanguage}
+          trade={trade}
+          onTrade={setTrade}
           onDone={closeIntro}
           onOpenPhone={openAssistant}
           canInstall={canInstall && !isStandalone()}

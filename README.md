@@ -85,15 +85,24 @@ Use the buttons in the top bar or inside the phone: **EN · हिंदी · �
 Everything changes at once — menus, buttons, the voice agent, workflow steps, scan results and chat answers. Even old replies change with you.
 
 ### 7. A short welcome on the first visit
-The very first time someone opens the site, a **5-screen briefing** takes over the screen — black, dot-matrix, one thing at a time:
+The very first time someone opens the site, a **6-screen briefing** takes over the screen — black, dot-matrix, one thing at a time:
 
-1. **Hello** — pick your language (EN · हिंदी · తెలుగు) and the whole site follows you.
-2. **Voice** — tap the mic and see how a worker talks to it with greasy hands.
-3. **Protocol** — the four questions, exactly as they will always be answered.
-4. **Safety lock** — press and hold the lock for a second; it unlocks only while you hold it.
-5. **Ready** — open the phone, or add the app to your home screen.
+1. **Hello** — pick your language (EN · हिंदी · తెలుగు).
+2. **Your trade** — tap **Electrician / Plumber / Mechanic**. A real case photo for that trade appears straight away.
+3. **Voice** — tap the mic and the example question is already *your* trade's question ("Anna, gas smell is coming from under the kitchen sink").
+4. **Protocol** — the four questions, exactly as they will always be answered.
+5. **Safety lock** — press and hold the lock for a second; it unlocks only while you hold it.
+6. **Ready** — open the phone, or add the app to your home screen.
 
 It can be skipped at any point, it is never shown twice, and the footer has a **Replay briefing** button whenever you want to see it again. Links that open the assistant or the camera directly (`?open=voice`, `?open=scan`, or a `#section` link) skip it.
+
+### 8. The site remembers your trade
+Whatever you pick in the briefing is stored in this browser, and it is not just a label:
+
+- the hero reads **“Field copilot for mechanics”** and offers **Start my demo**, which runs your trade's hazard case on the spot;
+- the three demo cards put **your trade first**, with a **YOUR TRADE** badge on it;
+- the scanner, the voice agent and the four-question answers all open in that trade;
+- the **I am a** switch in the hero (and the trade cards further down) change it again in one tap.
 
 ---
 
