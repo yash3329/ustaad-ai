@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local preview screenshots (never shipped)
+.arena-preview/
