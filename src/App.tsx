@@ -16,6 +16,9 @@ import { ScannerSection, ScannerHandle } from './components/ScannerSection';
 import { AssistantSection } from './components/AssistantSection';
 import { VoiceAgent } from './components/VoiceAgent';
 import { PwaBar } from './components/PwaBar';
+import { Intro } from './components/Intro';
+import { Marquee } from './components/Marquee';
+import { SpecTable } from './components/SpecTable';
 import {
   applyUpdate,
   canPromptInstall,
@@ -64,6 +67,18 @@ export default function App() {
   const [canInstall, setCanInstall] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
   const [installHidden, setInstallHidden] = useState(() => installDismissed());
+  const [introOpen, setIntroOpen] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      // Home-screen shortcuts and shared deep links skip the briefing.
+      if (params.get('open')) return false;
+      if (window.location.hash.length > 1) return false;
+      if (params.get('intro') === '1') return true;
+      return localStorage.getItem('ustaad_intro_seen_v1') !== 'true';
+    } catch {
+      return true;
+    }
+  });
 
   const scannerRef = useRef<ScannerHandle | null>(null);
 
@@ -124,6 +139,15 @@ export default function App() {
     if (result !== 'accepted') {
       dismissInstall();
       setInstallHidden(true);
+    }
+  }, []);
+
+  const closeIntro = useCallback(() => {
+    setIntroOpen(false);
+    try {
+      localStorage.setItem('ustaad_intro_seen_v1', 'true');
+    } catch {
+      /* ignore */
     }
   }, []);
 
@@ -191,6 +215,7 @@ export default function App() {
         <Editorial language={language} onMeet={() => setModal('about')} />
         <TradeGrid language={language} trade={trade} onSelect={setTrade} />
         <Campaign language={language} onOpenAssistant={openAssistant} />
+        <Marquee language={language} />
         <DemoGrid language={language} onRunPreset={runPreset} />
         <ScannerSection
           ref={scannerRef}
@@ -208,6 +233,7 @@ export default function App() {
           speaking={speaking}
           onOpenVoice={openAssistant}
         />
+        <SpecTable language={language} />
         <MailingList language={language} onOpenModal={setModal} />
       </main>
 
@@ -219,7 +245,19 @@ export default function App() {
         onOpenDemos={() => document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' })}
         onOpenAssistant={openAssistant}
         onOpenModal={setModal}
+        onReplayIntro={() => setIntroOpen(true)}
       />
+
+      {introOpen && (
+        <Intro
+          language={language}
+          onLanguage={setLanguage}
+          onDone={closeIntro}
+          onOpenPhone={openAssistant}
+          canInstall={canInstall && !isStandalone()}
+          onInstall={() => void startInstall()}
+        />
+      )}
 
       <VoiceAgent
         open={voiceOpen}
