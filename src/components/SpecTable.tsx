@@ -1,5 +1,5 @@
 import React from 'react';
-import { t } from '../data/i18n';
+import { TRADE_LABEL, t } from '../data/i18n';
 import { Language } from '../types';
 
 interface Props {
@@ -13,13 +13,14 @@ interface Props {
  */
 export const SpecTable: React.FC<Props> = ({ language }) => {
   const rows: { label: string; value: string }[] = [
+    { label: t('specTrades', language), value: (['electrician', 'plumber', 'mechanic'] as const).map((item) => TRADE_LABEL[item][language]).join(' · ') },
     { label: t('specLanguages', language), value: 'English · हिंदी · తెలుగు' },
     { label: t('specKeys', language), value: '00' },
     { label: t('specOffline', language), value: t('specOfflineValue', language) },
     { label: t('specVoice', language), value: t('specVoiceValue', language) },
     { label: t('specProtocol', language), value: t('specProtocolValue', language) },
     { label: t('specTopics', language), value: t('specTopicsValue', language) },
-    { label: t('specSize', language), value: '≈ 150 kB gzip · 0 trackers' },
+    { label: t('specSize', language), value: '≈ 152 kB gzip · 0 trackers' },
     { label: t('specPrivacy', language), value: t('specPrivacyValue', language) },
   ];
 

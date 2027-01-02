@@ -25,6 +25,13 @@ export const TRADE_LABEL: Record<Trade, LocalizedText> = {
   all: { en: 'All trades', hi: 'सभी काम', te: 'అన్ని పనులు' },
 };
 
+export const TRADE_PLURAL: Record<Trade, LocalizedText> = {
+  electrician: { en: 'ELECTRICIANS', hi: 'इलेक्ट्रीशियन', te: 'ఎలక్ట్రీషియన్‌ల' },
+  plumber: { en: 'PLUMBERS', hi: 'प्लंबर', te: 'ప్లంబర్‌ల' },
+  mechanic: { en: 'MECHANICS', hi: 'मैकेनिक', te: 'మెకానిక్‌ల' },
+  all: { en: 'ALL THREE TRADES', hi: 'तीनों काम', te: 'మూడు పనులు' },
+};
+
 type TranslationValue = string | string[];
 
 export const UI: Record<string, Record<Language, TranslationValue>> = {
@@ -523,46 +530,73 @@ export const UI: Record<string, Record<Language, TranslationValue>> = {
     te: 'వేగం కంటే ముందు, భద్రత.',
   },
   introS1Sub: {
-    en: 'Ustaad is a field copilot for electricians, plumbers and mechanics. Pick your language — the whole site follows you.',
+    en: 'A field copilot for electricians, plumbers and mechanics. First your language — then your trade.',
     hi: 'Ustaad इलेक्ट्रीशियन, प्लंबर और मैकेनिक का फ़ील्ड साथी है। अपनी भाषा चुनें — पूरी साइट साथ बदल जाएगी।',
     te: 'ఉస్తాద్ ఎలక్ట్రీషియన్, ప్లంబర్, మెకానిక్‌ల ఫీల్డ్ సహాయకుడు. మీ భాష ఎంచుకోండి — సైట్ మొత్తం మారుతుంది.',
   },
-  introS2Kicker: { en: 'VOICE', hi: 'आवाज़', te: 'వాయిస్' },
-  introS2Title: { en: 'Talk. Don’t type.', hi: 'बोलिए। टाइप नहीं।', te: 'మాట్లాడండి. టైప్ చేయకండి.' },
-  introS2Sub: {
+  introTradeKicker: { en: 'YOUR TRADE', hi: 'आपका काम', te: 'మీ పని' },
+  introTradeTitle: {
+    en: 'What’s your line?',
+    hi: 'आपका काम क्या है?',
+    te: 'మీ పని ఏమిటి?',
+  },
+  introTradeSub: {
+    en: 'Pick your trade. The example case, the voice questions and the rest of this site change with you.',
+    hi: 'अपना काम चुनें। उदाहरण, आवाज़ के सवाल और पूरी साइट आपके हिसाब से बदल जाएगी।',
+    te: 'మీ పని ఎంచుకోండి. ఉదాహరణ, వాయిస్ ప్రశ్నలు, సైట్ మొత్తం మీకు తగ్గట్టు మారుతాయి.',
+  },
+  introTradeCase: { en: 'Your starting case', hi: 'आपका पहला केस', te: 'మీ మొదటి కేసు' },
+  introVoiceHeardElectrician: {
+    en: '“Anna, this switch gives a shock when I touch the fan.”',
+    hi: '“भैया, पंखा चालू करते ही स्विच में झटका लगता है।”',
+    te: '“అన్నా, ఫ్యాన్ ఆన్ చేస్తే స్విచ్‌లో షాక్ కొడుతోంది.”',
+  },
+  introVoiceHeardPlumber: {
+    en: '“Anna, gas smell is coming from under the kitchen sink.”',
+    hi: '“भैया, रसोई के सिंक के नीचे से गैस की गंध आ रही है।”',
+    te: '“అన్నా, వంటగది సింక్ కింద నుంచి గ్యాస్ వాసన వస్తోంది.”',
+  },
+  introVoiceHeardMechanic: {
+    en: '“Anna, the bike only clicks, it is not starting.”',
+    hi: '“भैया, बाइक सिर्फ़ क्लिक करती है, स्टार्ट नहीं होती।”',
+    te: '“అన్నా, బైక్ క్లిక్ మాత్రమే అవుతోంది, స్టార్ట్ అవ్వట్లేదు.”',
+  },
+  introVoiceKicker: { en: 'VOICE', hi: 'आवाज़', te: 'వాయిస్' },
+  introVoiceTitle: { en: 'Talk. Don’t type.', hi: 'बोलिए। टाइप नहीं।', te: 'మాట్లాడండి. టైప్ చేయకండి.' },
+  introVoiceSub: {
     en: 'Hands busy, gloves on? Tap the mic and ask. Ustaad answers out loud, one safe step at a time.',
     hi: 'हाथ व्यस्त, दस्ताने पहने हैं? माइक दबाकर पूछें। Ustaad बोलकर जवाब देगा, एक-एक सुरक्षित कदम।',
     te: 'చేతులు బిజీగా ఉన్నాయా? మైక్ నొక్కి అడగండి. ఉస్తాద్ బిగ్గరగా చెబుతుంది, ఒక్కో సురక్షిత అడుగు.',
   },
-  introS2Tap: { en: 'Tap the mic', hi: 'माइक दबाएँ', te: 'మైక్ నొక్కండి' },
-  introS2Heard: {
+  introVoiceTap: { en: 'Tap the mic', hi: 'माइक दबाएँ', te: 'మైక్ నొక్కండి' },
+  introVoiceHeard: {
     en: '“Anna, my ceiling fan is turning very slowly.”',
     hi: '“भैया, मेरा पंखा बहुत धीमा घूम रहा है।”',
     te: '“అన్నా, నా ఫ్యాన్ చాలా నెమ్మదిగా తిరుగుతోంది.”',
   },
-  introS3Kicker: { en: 'PROTOCOL', hi: 'तरीका', te: 'ప్రోటోకాల్' },
-  introS3Title: {
+  introProtoKicker: { en: 'PROTOCOL', hi: 'तरीका', te: 'ప్రోటోకాల్' },
+  introProtoTitle: {
     en: 'Four questions. Every single time.',
     hi: 'चार सवाल। हर बार।',
     te: 'నాలుగు ప్రశ్నలు. ప్రతిసారీ.',
   },
-  introS3Sub: {
+  introProtoSub: {
     en: 'No answer is allowed to skip a step. What is it, where is it, how does it work, how to fix it safely.',
     hi: 'कोई जवाब कदम नहीं छोड़ सकता। क्या है, कहाँ है, कैसे काम करता है, सुरक्षित कैसे ठीक करें।',
     te: 'ఏ సమాధానమూ అడుగు దాటదు. ఏమిటి, ఎక్కడ ఉంది, ఎలా పనిచేస్తుంది, సురక్షితంగా ఎలా చేయాలి.',
   },
-  introS4Kicker: { en: 'SAFETY LOCK', hi: 'सुरक्षा ताला', te: 'భద్రతా లాక్' },
-  introS4Title: { en: 'Stop. Isolate first.', hi: 'रुकें। पहले बिजली बंद।', te: 'ఆగండి. ముందు విద్యుత్ ఆపండి.' },
-  introS4Sub: {
+  introLockKicker: { en: 'SAFETY LOCK', hi: 'सुरक्षा ताला', te: 'భద్రతా లాక్' },
+  introLockTitle: { en: 'Stop. Isolate first.', hi: 'रुकें। पहले बिजली बंद।', te: 'ఆగండి. ముందు విద్యుత్ ఆపండి.' },
+  introLockSub: {
     en: 'Every repair step stays locked until you confirm the power, gas or fuel is off. Try the lock here.',
     hi: 'बिजली, गैस या ईंधन बंद होने की पुष्टि तक हर मरम्मत कदम बंद रहता है। यहाँ ताला आज़माएँ।',
     te: 'విద్యుత్, గ్యాస్ లేదా ఇంధనం ఆపినట్టు నిర్ధారించే వరకు ప్రతీ మరమ్మతు అడుగు లాక్‌లో ఉంటుంది. ఇక్కడ ప్రయత్నించండి.',
   },
-  introS4Hold: { en: 'Hold to isolate', hi: 'दबाकर रखें', te: 'నొక్కి పట్టుకోండి' },
-  introS4Held: { en: 'Isolated · steps unlocked', hi: 'बंद · कदम खुले', te: 'ఆపేశారు · అడుగులు తెరిచాయి' },
-  introS5Kicker: { en: 'READY', hi: 'तैयार', te: 'సిద్ధం' },
-  introS5Title: { en: 'You’re set, anna.', hi: 'तैयार हैं, भैया।', te: 'సిద్ధమయ్యారు, అన్నా.' },
-  introS5Sub: {
+  introLockHold: { en: 'Hold to isolate', hi: 'दबाकर रखें', te: 'నొక్కి పట్టుకోండి' },
+  introLockHeld: { en: 'Isolated · steps unlocked', hi: 'बंद · कदम खुले', te: 'ఆపేశారు · అడుగులు తెరిచాయి' },
+  introReadyKicker: { en: 'READY', hi: 'तैयार', te: 'సిద్ధం' },
+  introReadyTitle: { en: 'You’re set, anna.', hi: 'तैयार हैं, भैया।', te: 'సిద్ధమయ్యారు, అన్నా.' },
+  introReadySub: {
     en: 'No key, no sign-in, no tracker. Install it on this phone and it keeps working without internet.',
     hi: 'कोई key नहीं, कोई साइन-इन नहीं, कोई ट्रैकर नहीं। फ़ोन में इंस्टॉल करें, बिना इंटरनेट भी चलेगा।',
     te: 'key లేదు, సైన్-ఇన్ లేదు, ట్రాకర్ లేదు. ఈ ఫోన్‌లో ఇన్‌స్టాల్ చేయండి, ఇంటర్నెట్ లేకుండా కూడా పనిచేస్తుంది.',
@@ -579,6 +613,14 @@ export const UI: Record<string, Record<Language, TranslationValue>> = {
   },
   specsEyebrow: { en: 'USTAAD ( SPECS )', hi: 'USTAAD ( ब्यौरा )', te: 'USTAAD ( వివరాలు )' },
   specsTitle: { en: 'Technical specs.', hi: 'तकनीकी ब्यौरा।', te: 'సాంకేతిక వివరాలు.' },
+  heroFor: { en: 'FIELD COPILOT FOR', hi: 'फ़ील्ड साथी —', te: 'ఫీల్డ్ సహాయకుడు —' },
+  heroImA: { en: 'I am a', hi: 'मैं हूँ', te: 'నేను' },
+  heroStartMyDemo: { en: 'Start my demo', hi: 'मेरा डेमो चलाएँ', te: 'నా డెమో చలించండి' },
+  heroSeeAnswers: { en: 'See the four answers', hi: 'चारों जवाब देखें', te: 'నాలుగు జవాబులు చూడండి' },
+  heroCaseLabel: { en: 'TODAY’S CASE FOR YOU', hi: 'आज का केस — आपके लिए', te: 'ఈరోజు కేసు — మీ కోసం' },
+  demoYourTrade: { en: 'YOUR TRADE', hi: 'आपका काम', te: 'మీ పని' },
+  demosForTrade: { en: 'Yours is first', hi: 'आपका पहले', te: 'మీది ముందు' },
+  specTrades: { en: 'Built for', hi: 'किसके लिए', te: 'ఎవరి కోసం' },
   specLanguages: { en: 'Languages', hi: 'भाषाएँ', te: 'భాషలు' },
   specKeys: { en: 'API keys needed', hi: 'API key चाहिए', te: 'API key అవసరం' },
   specOffline: { en: 'Offline', hi: 'ऑफ़लाइन', te: 'ఆఫ్‌లైన్' },

@@ -3500,3 +3500,306 @@ html:is([lang='hi'], [lang='te']) :is(.eyebrow, .mono-chip, .stat-label, .stage-
   border-color: var(--amber);
   color: var(--amber);
 }
+
+/* ==========================================================================
+   Opening experience — trade first
+   The visitor's trade is picked in the briefing, then echoed on the first
+   screen of the page so nothing feels generic.
+   ========================================================================== */
+
+/* Hero: "I am a …" switch, my-demo CTA and the case card */
+.hero-trades {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.hero-trades-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  margin-right: 2px;
+}
+.hero-trade {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(4, 4, 4, 0.32);
+  color: #f2f2f2;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.hero-trade:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.hero-trade[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+}
+.hero-ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.hero-case {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px;
+  max-width: 420px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  background: rgba(4, 4, 4, 0.42);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.hero-case:hover {
+  border-color: var(--amber);
+  background: rgba(4, 4, 4, 0.6);
+}
+.hero-case img {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.hero-case-text {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+}
+.hero-case-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.hero-case-text strong {
+  font-size: 14.5px;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.25;
+}
+.hero-case-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+}
+.hero-scroll {
+  position: absolute;
+  right: clamp(16px, 4vw, 40px);
+  bottom: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 3px;
+}
+.hero-scroll:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+/* Demo tile: the visitor's own trade, marked */
+.tile-badge-you {
+  top: 40px;
+  left: auto;
+  right: 12px;
+  background: var(--ink);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+/* Briefing: trade cards and the starting case */
+.intro-trades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.intro-trade {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 3px;
+  border: 1px solid #2e2e2e;
+  color: #dcdcdc;
+  font-size: 15px;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.intro-trade:hover {
+  border-color: #555;
+}
+.intro-trade[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #040404;
+}
+.intro-case {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  margin-top: 18px;
+  padding: 10px;
+  width: min(460px, 100%);
+  border: 1px solid #262626;
+  border-radius: 3px;
+  animation: intro-step-in 0.3s var(--ease) both;
+}
+.intro-case img {
+  width: 74px;
+  height: 74px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.intro-case > div {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+}
+.intro-case-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.intro-case p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #f0f0f0;
+}
+.intro-case-sub {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #9d9d9d;
+}
+.intro-chip-trade {
+  border-color: var(--amber) !important;
+  color: var(--amber) !important;
+}
+
+@media (max-width: 720px) {
+  .hero-scroll {
+    display: none;
+  }
+  .hero-case {
+    max-width: 100%;
+    margin-top: 16px;
+  }
+  .hero-case img {
+    width: 54px;
+    height: 54px;
+  }
+  .hero-trades-label {
+    width: 100%;
+  }
+  .hero-trade {
+    min-height: 38px;
+  }
+  .intro-trade {
+    flex: 1 1 40%;
+    justify-content: center;
+    padding: 0 10px;
+  }
+  .intro-case img {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+/* Phones: the trade switch and the demo eyebrow must not wrap into a ladder. */
+@media (max-width: 720px) {
+  .hero-trade {
+    padding: 7px 9px;
+    font-size: 10.5px;
+    gap: 6px;
+    min-height: 36px;
+  }
+  .hero-trades {
+    gap: 6px;
+  }
+  .grid-heading .eyebrow {
+    white-space: nowrap;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* One column for the demo cards on a narrow phone: the hazard photos need the
+   width to be readable. */
+@media (max-width: 560px) {
+  .tile-grid.three {
+    grid-template-columns: 1fr;
+  }
+  .tile-grid.three .card-tile {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    align-items: stretch;
+  }
+  .tile-grid.three .tile-media {
+    aspect-ratio: 1;
+    height: 100%;
+  }
+  .tile-grid.three .tile-foot {
+    padding: 14px;
+  }
+}
+
+.tile-badge {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .tile-badge {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    padding: 3px 6px;
+    right: 8px;
+    top: 8px;
+  }
+  .tile-badge-you {
+    top: 32px;
+    right: 8px;
+  }
+}
+
+/* Voice screen: keep the example line clear of the mic rings. */
+.intro-heard-line {
+  margin-top: 12px;
+  align-items: center;
+  gap: 12px;
+}
+.intro-heard-you {
+  flex: 0 0 auto;
+  max-width: 34%;
+  line-height: 1.4;
+}
