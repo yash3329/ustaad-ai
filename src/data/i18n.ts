@@ -477,6 +477,25 @@ export const UI: Record<string, Record<Language, TranslationValue>> = {
     te: 'ఆ ప్రశ్నకు ఆన్‌లైన్ AI కావాలి, అది ఇప్పుడు సమాధానం ఇవ్వడం లేదు. భాగం చెప్పండి లేదా ఫోటో స్కాన్ చేయండి, నేను ఫోన్‌లోనే సమాధానం చెబుతాను.',
   },
   vaVoiceTest: { en: 'Hear a sample', hi: 'आवाज़ सुनें', te: 'వాయిస్ వినండి' },
+  pwaInstall: { en: 'Install app', hi: 'ऐप इंस्टॉल करें', te: 'యాప్ ఇన్‌స్టాల్ చేయండి' },
+  pwaInstallHint: {
+    en: 'Install Ustaad — opens like an app, works without internet.',
+    hi: 'Ustaad इंस्टॉल करें — ऐप की तरह खुलेगा, बिना इंटरनेट चलेगा।',
+    te: 'ఉస్తాద్ ఇన్‌స్టాల్ చేయండి — యాప్‌లా తెరుచుకుంటుంది, ఇంటర్నెట్ లేకుండా పనిచేస్తుంది.',
+  },
+  pwaIosHint: {
+    en: 'On iPhone: tap Share, then Add to Home Screen.',
+    hi: 'iPhone पर: Share दबाएँ, फिर Add to Home Screen चुनें।',
+    te: 'iPhoneలో: Share నొక్కి, తర్వాత Add to Home Screen ఎంచుకోండి.',
+  },
+  pwaOffline: {
+    en: 'Offline · answers come from this phone',
+    hi: 'ऑफ़लाइन · जवाब इसी फ़ोन से आ रहे हैं',
+    te: 'ఆఫ్‌లైన్ · సమాధానాలు ఈ ఫోన్ నుంచే',
+  },
+  pwaUpdate: { en: 'New version ready', hi: 'नया वर्ज़न तैयार', te: 'కొత్త వెర్షన్ సిద్ధం' },
+  pwaReload: { en: 'Reload', hi: 'रीलोड', te: 'రీలోడ్' },
+  pwaDone: { en: 'Dismiss', hi: 'हटाएँ', te: 'తీసేయండి' },
   vaVoicePick: { en: 'Pick a voice', hi: 'आवाज़ चुनें', te: 'వాయిస్ ఎంచుకోండి' },
   vaVoiceAuto: { en: 'Automatic (best on this phone)', hi: 'ऑटो (फ़ोन में सबसे अच्छी)', te: 'ఆటో (ఫోన్‌లో బెస్ట్)' },
   vaVoiceMissingShort: {
